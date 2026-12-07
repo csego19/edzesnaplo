@@ -1,4 +1,4 @@
-﻿import { Component, OnInit, inject } from '@angular/core';
+﻿import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -13,6 +13,7 @@ import { Edzesterv, Gyakorlat } from './models';
 })
 export class App implements OnInit {
   private http = inject(HttpClient);
+  private cdr = inject(ChangeDetectorRef);
   private apiUrl = 'http://localhost:8080/api';
 
   aktivFul: 'edzestervek' | 'gyakorlatok' = 'edzestervek';
@@ -31,9 +32,11 @@ export class App implements OnInit {
   betoltMindent(): void {
     this.http.get<Edzesterv[]>(`${this.apiUrl}/edzestervek`).subscribe(adat => {
       this.edzestervek = adat;
+      this.cdr.detectChanges();
     });
     this.http.get<Gyakorlat[]>(`${this.apiUrl}/gyakorlatok`).subscribe(adat => {
       this.gyakorlatok = adat;
+      this.cdr.detectChanges();
     });
   }
 
