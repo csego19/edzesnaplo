@@ -1,6 +1,9 @@
 package hu.unideb.edzesnaplo.model;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 public class Edzesterv {
@@ -10,9 +13,19 @@ public class Edzesterv {
     private Long id;
 
     private String nev;
-    private String cel;
     private String nehezseg;
     private Integer becsultIdoPerc;
+    private Boolean aktivNaptarban = false;
+    private LocalDate kezdoDatum;
+    private Integer hetiAlkalom = 3;
+
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+        name = "edzesterv_gyakorlat",
+        joinColumns = @JoinColumn(name = "edzesterv_id"),
+        inverseJoinColumns = @JoinColumn(name = "gyakorlat_id")
+    )
+    private List<Gyakorlat> gyakorlatok = new ArrayList<>();
 
     public Edzesterv() {}
 
@@ -22,12 +35,21 @@ public class Edzesterv {
     public String getNev() { return nev; }
     public void setNev(String nev) { this.nev = nev; }
 
-    public String getCel() { return cel; }
-    public void setCel(String cel) { this.cel = cel; }
-
     public String getNehezseg() { return nehezseg; }
     public void setNehezseg(String nehezseg) { this.nehezseg = nehezseg; }
 
     public Integer getBecsultIdoPerc() { return becsultIdoPerc; }
     public void setBecsultIdoPerc(Integer becsultIdoPerc) { this.becsultIdoPerc = becsultIdoPerc; }
+
+    public Boolean getAktivNaptarban() { return aktivNaptarban; }
+    public void setAktivNaptarban(Boolean aktivNaptarban) { this.aktivNaptarban = aktivNaptarban; }
+
+    public LocalDate getKezdoDatum() { return kezdoDatum; }
+    public void setKezdoDatum(LocalDate kezdoDatum) { this.kezdoDatum = kezdoDatum; }
+
+    public Integer getHetiAlkalom() { return hetiAlkalom; }
+    public void setHetiAlkalom(Integer hetiAlkalom) { this.hetiAlkalom = hetiAlkalom; }
+
+    public List<Gyakorlat> getGyakorlatok() { return gyakorlatok; }
+    public void setGyakorlatok(List<Gyakorlat> gyakorlatok) { this.gyakorlatok = gyakorlatok; }
 }

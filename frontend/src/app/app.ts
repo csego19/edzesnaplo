@@ -1,8 +1,13 @@
-﻿import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Edzesterv, Gyakorlat } from './models';
+
+export interface NaptarCella {
+  nap: number | null;
+  datum: string | null;
+}
 
 @Component({
   selector: 'app-root',
@@ -16,28 +21,78 @@ export class App implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private apiUrl = 'http://localhost:8080/api';
 
-  aktivFul: 'edzestervek' | 'gyakorlatok' = 'edzestervek';
+  aktivFul: 'gyakorlatok' | 'edzestervek' | 'naptar' = 'gyakorlatok';
 
   edzestervek: Edzesterv[] = [];
   gyakorlatok: Gyakorlat[] = [];
 
-  edzestervForm: Edzesterv = this.uresEdzesterv();
   gyakorlatForm: Gyakorlat = this.uresGyakorlat();
-  kivalasztottEdzestervId: number | null = null;
+  edzestervForm: Edzesterv = this.uresEdzesterv();
+  kivalasztottGyakorlatIdTervhez: { [tervId: number]: number | null } = {};
+
+  aktualisEv: number = new Date().getFullYear();
+  aktualisHonap: number = new Date().getMonth();
+  kivalasztottDatum: string = this.maDatum();
+  hetiOpciok: number[] = [1, 2, 3, 4, 5, 6, 7];
+
+  private honapNevek = [
+    'Január', 'Február', 'Március', 'Április', 'Május', 'Június',
+    'Július', 'Augusztus', 'Szeptember', 'Október', 'November', 'December'
+  ];
 
   ngOnInit(): void {
     this.betoltMindent();
   }
 
   betoltMindent(): void {
-    this.http.get<Edzesterv[]>(`${this.apiUrl}/edzestervek`).subscribe(adat => {
-      this.edzestervek = adat;
-      this.cdr.detectChanges();
-    });
     this.http.get<Gyakorlat[]>(`${this.apiUrl}/gyakorlatok`).subscribe(adat => {
       this.gyakorlatok = adat;
       this.cdr.detectChanges();
     });
+    this.http.get<Edzesterv[]>(`${this.apiUrl}/edzestervek`).subscribe(adat => {
+      this.edzestervek = adat;
+      for (const t of adat) {
+        if (t.id && this.kivalasztottGyakorlatIdTervhez[t.id] === undefined) {
+          this.kivalasztottGyakorlatIdTervhez[t.id] = null;
+        }
+      }
+      this.cdr.detectChanges();
+    });
+  }
+
+  mentGyakorlat(): void {
+    if (this.gyakorlatForm.id) {
+      this.http.put(`${this.apiUrl}/gyakorlatok/${this.gyakorlatForm.id}`, this.gyakorlatForm)
+        .subscribe(() => {
+          this.betoltMindent();
+          this.megseGyakorlat();
+        });
+    } else {
+      this.http.post(`${this.apiUrl}/gyakorlatok`, this.gyakorlatForm)
+        .subscribe(() => {
+          this.betoltMindent();
+          this.megseGyakorlat();
+        });
+    }
+  }
+
+  szerkesztGyakorlat(gy: Gyakorlat): void {
+    this.gyakorlatForm = { ...gy };
+  }
+
+  torolGyakorlat(id?: number): void {
+    if (!id) return;
+    this.http.delete(`${this.apiUrl}/gyakorlatok/${id}`).subscribe(() => {
+      this.betoltMindent();
+    });
+  }
+
+  megseGyakorlat(): void {
+    this.gyakorlatForm = this.uresGyakorlat();
+  }
+
+  private uresGyakorlat(): Gyakorlat {
+    return { nev: '', izomcsoport: '', sorozat: 4, ismetles: 10 };
   }
 
   mentEdzesterv(): void {
@@ -57,7 +112,10 @@ export class App implements OnInit {
   }
 
   szerkesztEdzesterv(terv: Edzesterv): void {
-    this.edzestervForm = { ...terv };
+    this.edzestervForm = {
+      ...terv,
+      gyakorlatok: [...(terv.gyakorlatok || [])]
+    };
   }
 
   torolEdzesterv(id?: number): void {
@@ -71,49 +129,148 @@ export class App implements OnInit {
     this.edzestervForm = this.uresEdzesterv();
   }
 
-  private uresEdzesterv(): Edzesterv {
-    return { nev: '', cel: '', nehezseg: 'Kezdő', becsultIdoPerc: 45 };
-  }
+  gyakorlatHozzarendeleseTervhez(terv: Edzesterv): void {
+    if (!terv.id) return;
+    const gyId = Number(this.kivalasztottGyakorlatIdTervhez[terv.id]);
+    if (!gyId) return;
 
-  mentGyakorlat(): void {
-    const kuldendo: Gyakorlat = {
-      ...this.gyakorlatForm,
-      edzesterv: this.kivalasztottEdzestervId ? { id: Number(this.kivalasztottEdzestervId) } as Edzesterv : null
+    const marBenneVan = (terv.gyakorlatok || []).some(g => g.id === gyId);
+    if (marBenneVan) {
+      this.kivalasztottGyakorlatIdTervhez[terv.id] = null;
+      return;
+    }
+
+    const frissitett: Edzesterv = {
+      ...terv,
+      gyakorlatok: [...(terv.gyakorlatok || []), { id: gyId } as Gyakorlat]
     };
 
-    if (this.gyakorlatForm.id) {
-      this.http.put(`${this.apiUrl}/gyakorlatok/${this.gyakorlatForm.id}`, kuldendo)
-        .subscribe(() => {
-          this.betoltMindent();
-          this.megseGyakorlat();
-        });
-    } else {
-      this.http.post(`${this.apiUrl}/gyakorlatok`, kuldendo)
-        .subscribe(() => {
-          this.betoltMindent();
-          this.megseGyakorlat();
-        });
-    }
-  }
-
-  szerkesztGyakorlat(gy: Gyakorlat): void {
-    this.gyakorlatForm = { ...gy };
-    this.kivalasztottEdzestervId = gy.edzesterv?.id ?? null;
-  }
-
-  torolGyakorlat(id?: number): void {
-    if (!id) return;
-    this.http.delete(`${this.apiUrl}/gyakorlatok/${id}`).subscribe(() => {
+    this.http.put(`${this.apiUrl}/edzestervek/${terv.id}`, frissitett).subscribe(() => {
+      this.kivalasztottGyakorlatIdTervhez[terv.id!] = null;
       this.betoltMindent();
     });
   }
 
-  megseGyakorlat(): void {
-    this.gyakorlatForm = this.uresGyakorlat();
-    this.kivalasztottEdzestervId = null;
+  gyakorlatEltavolitasaTervbol(terv: Edzesterv, gyId?: number): void {
+    if (!terv.id || !gyId) return;
+    const frissitett: Edzesterv = {
+      ...terv,
+      gyakorlatok: (terv.gyakorlatok || []).filter(g => g.id !== gyId)
+    };
+    this.http.put(`${this.apiUrl}/edzestervek/${terv.id}`, frissitett).subscribe(() => {
+      this.betoltMindent();
+    });
   }
 
-  private uresGyakorlat(): Gyakorlat {
-    return { nev: '', izomcsoport: '', sorozat: 3, ismetles: 10, sulyKg: 20 };
+  elerhetoGyakorlatokTervhez(terv: Edzesterv): Gyakorlat[] {
+    const benneId = new Set((terv.gyakorlatok || []).map(g => g.id));
+    return this.gyakorlatok.filter(g => !benneId.has(g.id));
+  }
+
+  private uresEdzesterv(): Edzesterv {
+    return {
+      nev: '',
+      nehezseg: 'Kezdő',
+      becsultIdoPerc: 45,
+      aktivNaptarban: false,
+      kezdoDatum: this.maDatum(),
+      hetiAlkalom: 3,
+      gyakorlatok: []
+    };
+  }
+
+  napKivalasztasa(datum: string | null): void {
+    if (datum) {
+      this.kivalasztottDatum = datum;
+    }
+  }
+
+  naptarBeallitasMentese(terv: Edzesterv): void {
+    if (!terv.id) return;
+    if (!terv.kezdoDatum) {
+      terv.kezdoDatum = this.maDatum();
+    }
+    const ertek = Number(terv.hetiAlkalom);
+    terv.hetiAlkalom = ertek >= 1 && ertek <= 7 ? ertek : 1;
+
+    this.http.put(`${this.apiUrl}/edzestervek/${terv.id}`, terv).subscribe(() => {
+      this.betoltMindent();
+    });
+  }
+
+  get aktualisHonapCim(): string {
+    return `${this.aktualisEv}. ${this.honapNevek[this.aktualisHonap]}`;
+  }
+
+  honapValtas(irany: number): void {
+    this.aktualisHonap += irany;
+    if (this.aktualisHonap < 0) {
+      this.aktualisHonap = 11;
+      this.aktualisEv--;
+    } else if (this.aktualisHonap > 11) {
+      this.aktualisHonap = 0;
+      this.aktualisEv++;
+    }
+  }
+
+  getNaptarCellak(): NaptarCella[] {
+    const elsoNapIndex = (new Date(this.aktualisEv, this.aktualisHonap, 1).getDay() + 6) % 7;
+    const napokSzama = new Date(this.aktualisEv, this.aktualisHonap + 1, 0).getDate();
+    const cellak: NaptarCella[] = [];
+
+    for (let i = 0; i < elsoNapIndex; i++) {
+      cellak.push({ nap: null, datum: null });
+    }
+    for (let nap = 1; nap <= napokSzama; nap++) {
+      cellak.push({
+        nap,
+        datum: this.formatDatum(this.aktualisEv, this.aktualisHonap, nap)
+      });
+    }
+    return cellak;
+  }
+
+  edzesekAdottNapon(datumStr: string | null): Edzesterv[] {
+    if (!datumStr) return [];
+    const cel = this.parseLocalDate(datumStr);
+
+    const hetiMintak: { [alkalom: number]: number[] } = {
+      1: [0],
+      2: [0, 3],
+      3: [0, 2, 4],
+      4: [0, 1, 3, 4],
+      5: [0, 1, 2, 3, 4],
+      6: [0, 1, 2, 3, 4, 5],
+      7: [0, 1, 2, 3, 4, 5, 6]
+    };
+
+    return this.edzestervek.filter(terv => {
+      if (!terv.aktivNaptarban || !terv.kezdoDatum) return false;
+      const start = this.parseLocalDate(terv.kezdoDatum);
+      if (cel.getTime() < start.getTime()) return false;
+
+      const alkalom = terv.hetiAlkalom >= 1 && terv.hetiAlkalom <= 7 ? terv.hetiAlkalom : 1;
+      const startNap = (start.getDay() + 6) % 7;
+      const celNap = (cel.getDay() + 6) % 7;
+      const eltolas = ((celNap - startNap) + 7) % 7;
+
+      return hetiMintak[alkalom].includes(eltolas);
+    });
+  }
+
+  private parseLocalDate(datumStr: string): Date {
+    const [y, m, d] = datumStr.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  private formatDatum(ev: number, honap: number, nap: number): string {
+    const m = String(honap + 1).padStart(2, '0');
+    const d = String(nap).padStart(2, '0');
+    return `${ev}-${m}-${d}`;
+  }
+
+  maDatum(): string {
+    const ma = new Date();
+    return this.formatDatum(ma.getFullYear(), ma.getMonth(), ma.getDate());
   }
 }

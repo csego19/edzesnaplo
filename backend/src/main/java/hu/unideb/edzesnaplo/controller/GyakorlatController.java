@@ -30,10 +30,6 @@ public class GyakorlatController {
     @PostMapping
     public Gyakorlat create(@RequestBody Gyakorlat gyakorlat) {
         gyakorlat.setId(null);
-        if (gyakorlat.getEdzesterv() != null && gyakorlat.getEdzesterv().getId() != null) {
-            Edzesterv terv = edzestervRepository.findById(gyakorlat.getEdzesterv().getId()).orElse(null);
-            gyakorlat.setEdzesterv(terv);
-        }
         return gyakorlatRepository.save(gyakorlat);
     }
 
@@ -45,13 +41,6 @@ public class GyakorlatController {
                     letezo.setIzomcsoport(adatok.getIzomcsoport());
                     letezo.setSorozat(adatok.getSorozat());
                     letezo.setIsmetles(adatok.getIsmetles());
-                    letezo.setSulyKg(adatok.getSulyKg());
-                    if (adatok.getEdzesterv() != null && adatok.getEdzesterv().getId() != null) {
-                        Edzesterv terv = edzestervRepository.findById(adatok.getEdzesterv().getId()).orElse(null);
-                        letezo.setEdzesterv(terv);
-                    } else {
-                        letezo.setEdzesterv(null);
-                    }
                     return ResponseEntity.ok(gyakorlatRepository.save(letezo));
                 })
                 .orElse(ResponseEntity.notFound().build());
@@ -62,6 +51,11 @@ public class GyakorlatController {
         if (!gyakorlatRepository.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
+        List<Edzesterv> tervek = edzestervRepository.findAll();
+        for (Edzesterv terv : tervek) {
+            terv.getGyakorlatok().removeIf(g -> g.getId().equals(id));
+        }
+        edzestervRepository.saveAll(tervek);
         gyakorlatRepository.deleteById(id);
         return ResponseEntity.noContent().build();
     }

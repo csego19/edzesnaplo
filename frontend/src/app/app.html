@@ -1,133 +1,51 @@
-﻿<div class="page-wrapper">
+<div class="page-wrapper">
   <header class="topbar">
     <div class="topbar-inner">
       <div>
         <h1>Edzésnapló & Gyakorlatgyűjtemény</h1>
-        <p class="subtitle">Saját edzéstervek és gyakorlatok kezelése</p>
+        <p class="subtitle">1. Gyakorlatok felvétele &rarr; 2. Edzéstervek összeállítása &rarr; 3. Naptár ütemezés</p>
       </div>
       <div class="tabs">
-        <button [class.active]="aktivFul === 'edzestervek'" (click)="aktivFul = 'edzestervek'">
-          Edzéstervek <span class="count">{{ edzestervek.length }}</span>
-        </button>
         <button [class.active]="aktivFul === 'gyakorlatok'" (click)="aktivFul = 'gyakorlatok'">
-          Gyakorlatok <span class="count">{{ gyakorlatok.length }}</span>
+          1. Gyakorlatok <span class="count">{{ gyakorlatok.length }}</span>
+        </button>
+        <button [class.active]="aktivFul === 'edzestervek'" (click)="aktivFul = 'edzestervek'">
+          2. Edzéstervek <span class="count">{{ edzestervek.length }}</span>
+        </button>
+        <button [class.active]="aktivFul === 'naptar'" (click)="aktivFul = 'naptar'">
+          3. Naptár
         </button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- EDZÉSTERVEK -->
-    <section *ngIf="aktivFul === 'edzestervek'">
-      <form class="card" (ngSubmit)="mentEdzesterv()">
-        <h3>{{ edzestervForm.id ? 'Edzésterv szerkesztése' : 'Új edzésterv felvétele' }}</h3>
-        <div class="form-grid">
-          <div class="field">
-            <label>Edzésterv neve</label>
-            <input type="text" placeholder="pl. Felsőtest A" [(ngModel)]="edzestervForm.nev" name="tNev" required>
-          </div>
-          <div class="field">
-            <label>Cél</label>
-            <input type="text" placeholder="pl. Izomtömeg növelés" [(ngModel)]="edzestervForm.cel" name="tCel" required>
-          </div>
-          <div class="field">
-            <label>Nehézségi szint</label>
-            <select [(ngModel)]="edzestervForm.nehezseg" name="tNehezseg">
-              <option value="Kezdő">Kezdő</option>
-              <option value="Középhaladó">Középhaladó</option>
-              <option value="Haladó">Haladó</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Becsült idő (perc)</label>
-            <input type="number" min="1" [(ngModel)]="edzestervForm.becsultIdoPerc" name="tIdo" required>
-          </div>
-        </div>
-        <div class="actions">
-          <button type="submit" class="btn btn-primary">
-            {{ edzestervForm.id ? 'Módosítások mentése' : '+ Hozzáadás' }}
-          </button>
-          <button type="button" class="btn btn-ghost" *ngIf="edzestervForm.id" (click)="megseEdzesterv()">Mégse</button>
-        </div>
-      </form>
-
-      <div class="table-card">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Edzésterv</th>
-              <th>Cél</th>
-              <th>Nehézség</th>
-              <th>Időtartam</th>
-              <th class="text-right">Műveletek</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let terv of edzestervek">
-              <td class="muted">{{ terv.id }}</td>
-              <td class="bold">{{ terv.nev }}</td>
-              <td>{{ terv.cel }}</td>
-              <td>
-                <span class="badge"
-                  [class.badge-green]="terv.nehezseg === 'Kezdő'"
-                  [class.badge-amber]="terv.nehezseg === 'Középhaladó'"
-                  [class.badge-red]="terv.nehezseg === 'Haladó'">
-                  {{ terv.nehezseg }}
-                </span>
-              </td>
-              <td>{{ terv.becsultIdoPerc }} perc</td>
-              <td class="text-right">
-                <button class="btn btn-sm" (click)="szerkesztEdzesterv(terv)">Szerkesztés</button>
-                <button class="btn btn-sm btn-danger" (click)="torolEdzesterv(terv.id)">Törlés</button>
-              </td>
-            </tr>
-            <tr *ngIf="edzestervek.length === 0">
-              <td colspan="6" class="empty">Még nincs rögzített edzésterv.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- GYAKORLATOK -->
     <section *ngIf="aktivFul === 'gyakorlatok'">
       <form class="card" (ngSubmit)="mentGyakorlat()">
-        <h3>{{ gyakorlatForm.id ? 'Gyakorlat szerkesztése' : 'Új gyakorlat felvétele' }}</h3>
+        <h3>{{ gyakorlatForm.id ? 'Gyakorlat szerkesztése' : 'Új gyakorlat felvétele (pl. Futás, Fekvenyomás)' }}</h3>
         <div class="form-grid">
           <div class="field">
             <label>Gyakorlat neve</label>
-            <input type="text" placeholder="pl. Fekvenyomás" [(ngModel)]="gyakorlatForm.nev" name="gyNev" required>
+            <input type="text" placeholder="pl. Futás" [(ngModel)]="gyakorlatForm.nev" name="gyNev" required>
           </div>
           <div class="field">
-            <label>Izomcsoport</label>
-            <input type="text" placeholder="pl. Mell" [(ngModel)]="gyakorlatForm.izomcsoport" name="gyIzom" required>
+            <label>Típus / Izomcsoport</label>
+            <input type="text" placeholder="pl. Mell, Láb" [(ngModel)]="gyakorlatForm.izomcsoport" name="gyIzom" required>
           </div>
           <div class="field">
             <label>Sorozat</label>
             <input type="number" min="1" [(ngModel)]="gyakorlatForm.sorozat" name="gySorozat" required>
           </div>
           <div class="field">
-            <label>Ismétlés</label>
+            <label>Ismétlés / Perc</label>
             <input type="number" min="1" [(ngModel)]="gyakorlatForm.ismetles" name="gyIsmetles" required>
-          </div>
-          <div class="field">
-            <label>Súly (kg)</label>
-            <input type="number" step="0.5" min="0" [(ngModel)]="gyakorlatForm.sulyKg" name="gySuly" required>
-          </div>
-          <div class="field">
-            <label>Edzéstervhez rendelés</label>
-            <select [(ngModel)]="kivalasztottEdzestervId" name="gyTerv">
-              <option [ngValue]="null">-- Nincs kiválasztva --</option>
-              <option *ngFor="let terv of edzestervek" [ngValue]="terv.id">{{ terv.nev }}</option>
-            </select>
           </div>
         </div>
         <div class="actions">
           <button type="submit" class="btn btn-primary">
-            {{ gyakorlatForm.id ? 'Módosítások mentése' : '+ Hozzáadás' }}
+            {{ gyakorlatForm.id ? 'Módosítások mentése' : '+ Gyakorlat hozzáadása' }}
           </button>
-          <button type="button" class="btn btn-ghost" *ngIf="gyakorlatForm.id" (click)="megseGyakorlat()">Mégse</button>
+          <button type="button" class="btn" *ngIf="gyakorlatForm.id" (click)="megseGyakorlat()">Mégse</button>
         </div>
       </form>
 
@@ -137,10 +55,8 @@
             <tr>
               <th>#</th>
               <th>Gyakorlat</th>
-              <th>Izomcsoport</th>
-              <th>Sorozat × Ismétlés</th>
-              <th>Súly</th>
-              <th>Edzésterv</th>
+              <th>Típus / Izomcsoport</th>
+              <th>Sorozat &times; Ismétlés / Perc</th>
               <th class="text-right">Műveletek</th>
             </tr>
           </thead>
@@ -148,23 +64,184 @@
             <tr *ngFor="let gy of gyakorlatok">
               <td class="muted">{{ gy.id }}</td>
               <td class="bold">{{ gy.nev }}</td>
-              <td>{{ gy.izomcsoport }}</td>
-              <td>{{ gy.sorozat }} × {{ gy.ismetles }}</td>
-              <td>{{ gy.sulyKg }} kg</td>
-              <td>
-                <span *ngIf="gy.edzesterv" class="badge badge-blue">{{ gy.edzesterv.nev }}</span>
-                <span *ngIf="!gy.edzesterv" class="muted">Nincs rendelve</span>
-              </td>
+              <td><span class="badge badge-blue">{{ gy.izomcsoport }}</span></td>
+              <td>{{ gy.sorozat }} &times; {{ gy.ismetles }}</td>
               <td class="text-right">
                 <button class="btn btn-sm" (click)="szerkesztGyakorlat(gy)">Szerkesztés</button>
                 <button class="btn btn-sm btn-danger" (click)="torolGyakorlat(gy.id)">Törlés</button>
               </td>
             </tr>
             <tr *ngIf="gyakorlatok.length === 0">
-              <td colspan="7" class="empty">Még nincs rögzített gyakorlat.</td>
+              <td colspan="5" class="empty">Még nincs létrehozott gyakorlat.</td>
             </tr>
           </tbody>
         </table>
+      </div>
+    </section>
+
+    <section *ngIf="aktivFul === 'edzestervek'">
+      <form class="card" (ngSubmit)="mentEdzesterv()">
+        <h3>{{ edzestervForm.id ? 'Edzésterv szerkesztése' : 'Új edzésterv létrehozása (pl. Kardió nap, Felsőtest edzés)' }}</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>Edzésterv nagy címe</label>
+            <input type="text" placeholder="pl. Kardió nap" [(ngModel)]="edzestervForm.nev" name="tNev" required>
+          </div>
+          <div class="field">
+            <label>Nehézség</label>
+            <select [(ngModel)]="edzestervForm.nehezseg" name="tNehezseg">
+              <option value="Kezdő">Kezdő</option>
+              <option value="Középhaladó">Középhaladó</option>
+              <option value="Haladó">Haladó</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Becsült idő (perc)</label>
+            <input type="number" min="5" [(ngModel)]="edzestervForm.becsultIdoPerc" name="tIdo" required>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">
+            {{ edzestervForm.id ? 'Módosítások mentése' : '+ Edzésterv létrehozása' }}
+          </button>
+          <button type="button" class="btn" *ngIf="edzestervForm.id" (click)="megseEdzesterv()">Mégse</button>
+        </div>
+      </form>
+
+      <div class="plans-grid">
+        <div *ngFor="let terv of edzestervek" class="card plan-card">
+          <div class="plan-header">
+            <div>
+              <h2>{{ terv.nev }}</h2>
+              <div class="plan-meta">
+                <span class="badge"
+                  [class.badge-green]="terv.nehezseg === 'Kezdő'"
+                  [class.badge-amber]="terv.nehezseg === 'Középhaladó'"
+                  [class.badge-red]="terv.nehezseg === 'Haladó'">
+                  {{ terv.nehezseg }}
+                </span> &bull;
+                <span>{{ terv.becsultIdoPerc }} perc</span>
+              </div>
+            </div>
+            <div>
+              <button class="btn btn-sm" (click)="szerkesztEdzesterv(terv)">Szerkesztés</button>
+              <button class="btn btn-sm btn-danger" (click)="torolEdzesterv(terv.id)">Törlés</button>
+            </div>
+          </div>
+
+          <div class="assigned-box">
+            <div class="assigned-title">Tartalmazott gyakorlatok ({{ terv.gyakorlatok.length }}):</div>
+            <div class="exercise-chips" *ngIf="terv.gyakorlatok.length > 0">
+              <div class="exercise-chip" *ngFor="let gy of terv.gyakorlatok">
+                <span>
+                  <strong>{{ gy.nev }}</strong>
+                  <small>({{ gy.izomcsoport }} &bull; {{ gy.sorozat }}&times;{{ gy.ismetles }})</small>
+                </span>
+                <button type="button" class="chip-remove" title="Eltávolítás" (click)="gyakorlatEltavolitasaTervbol(terv, gy.id)">&times;</button>
+              </div>
+            </div>
+            <div class="muted small" *ngIf="terv.gyakorlatok.length === 0">
+              Még nincs gyakorlat hozzárendelve. Válassz alább a listából!
+            </div>
+          </div>
+
+          <div class="assign-row" *ngIf="terv.id">
+            <select [(ngModel)]="kivalasztottGyakorlatIdTervhez[terv.id]" [name]="'selGy_' + terv.id">
+              <option [ngValue]="null">-- Válassz gyakorlatot a hozzárendeléshez --</option>
+              <option *ngFor="let gy of elerhetoGyakorlatokTervhez(terv)" [ngValue]="gy.id">
+                {{ gy.nev }} ({{ gy.izomcsoport }})
+              </option>
+            </select>
+            <button type="button" class="btn btn-primary btn-sm" (click)="gyakorlatHozzarendeleseTervhez(terv)">
+              + Hozzárendelés
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section *ngIf="aktivFul === 'naptar'" class="calendar-layout">
+      <div class="schedule-sidebar">
+        <div class="card">
+          <h3>Melyik edzéstervre szeretnél járni?</h3>
+          <p class="muted small" style="margin-top: -10px; margin-bottom: 14px;">
+            Pipáld be az edzéstervet, és válaszd ki, heti hány alkalommal (1–7) szeretnél menni!
+          </p>
+
+          <div class="schedule-list">
+            <div *ngFor="let terv of edzestervek" class="schedule-item" [class.schedule-active]="terv.aktivNaptarban">
+              <label class="checkbox-title">
+                <input type="checkbox" [(ngModel)]="terv.aktivNaptarban" (change)="naptarBeallitasMentese(terv)">
+                <span>{{ terv.nev }}</span>
+              </label>
+
+              <div class="schedule-controls">
+                <div class="inline-control">
+                  <span>Heti alkalom:</span>
+                  <select [(ngModel)]="terv.hetiAlkalom" (change)="naptarBeallitasMentese(terv)">
+                    <option *ngFor="let db of hetiOpciok" [ngValue]="db">{{ db }} alkalom / hét</option>
+                  </select>
+                </div>
+                <div class="inline-control">
+                  <span>Kezdés:</span>
+                  <input type="date" [(ngModel)]="terv.kezdoDatum" (change)="naptarBeallitasMentese(terv)">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>{{ kivalasztottDatum }} &ndash; Napi edzés</h3>
+          <div *ngIf="edzesekAdottNapon(kivalasztottDatum).length === 0" class="muted small">
+            Erre a napra nincs ütemezett edzésterv.
+          </div>
+          <div *ngFor="let terv of edzesekAdottNapon(kivalasztottDatum)" class="day-plan-box">
+            <strong>{{ terv.nev }}</strong>
+            <ul>
+              <li *ngFor="let gy of terv.gyakorlatok">
+                {{ gy.nev }} ({{ gy.sorozat }} &times; {{ gy.ismetles }})
+              </li>
+              <li *ngIf="terv.gyakorlatok.length === 0" class="muted">
+                Nincs gyakorlat rendelve ehhez az edzéstervhez.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card calendar-card">
+        <div class="calendar-header">
+          <button type="button" class="btn btn-sm" (click)="honapValtas(-1)">&larr; Előző</button>
+          <h3>{{ aktualisHonapCim }}</h3>
+          <button type="button" class="btn btn-sm" (click)="honapValtas(1)">Következő &rarr;</button>
+        </div>
+
+        <div class="weekdays">
+          <div>Hét</div>
+          <div>Kedd</div>
+          <div>Sze</div>
+          <div>Csüt</div>
+          <div>Pén</div>
+          <div>Szo</div>
+          <div>Vas</div>
+        </div>
+
+        <div class="days-grid">
+          <div *ngFor="let cella of getNaptarCellak()"
+               class="day-cell"
+               [class.empty-cell]="!cella.nap"
+               [class.selected]="cella.datum === kivalasztottDatum"
+               [class.today]="cella.datum === maDatum()"
+               (click)="napKivalasztasa(cella.datum)">
+            <div class="day-number" *ngIf="cella.nap">{{ cella.nap }}</div>
+            <div class="day-events" *ngIf="cella.datum">
+              <div *ngFor="let t of edzesekAdottNapon(cella.datum)" class="event-pill">
+                {{ t.nev }}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>

@@ -7,7 +7,9 @@ import hu.unideb.edzesnaplo.repository.GyakorlatRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/api/edzestervek")
@@ -30,6 +32,7 @@ public class EdzestervController {
     @PostMapping
     public Edzesterv create(@RequestBody Edzesterv edzesterv) {
         edzesterv.setId(null);
+        edzesterv.setGyakorlatok(feloldGyakorlatok(edzesterv.getGyakorlatok()));
         return edzestervRepository.save(edzesterv);
     }
 
@@ -38,9 +41,12 @@ public class EdzestervController {
         return edzestervRepository.findById(id)
                 .map(letezo -> {
                     letezo.setNev(adatok.getNev());
-                    letezo.setCel(adatok.getCel());
                     letezo.setNehezseg(adatok.getNehezseg());
                     letezo.setBecsultIdoPerc(adatok.getBecsultIdoPerc());
+                    letezo.setAktivNaptarban(adatok.getAktivNaptarban());
+                    letezo.setKezdoDatum(adatok.getKezdoDatum());
+                    letezo.setHetiAlkalom(adatok.getHetiAlkalom());
+                    letezo.setGyakorlatok(feloldGyakorlatok(adatok.getGyakorlatok()));
                     return ResponseEntity.ok(edzestervRepository.save(letezo));
                 })
                 .orElse(ResponseEntity.notFound().build());
@@ -51,12 +57,18 @@ public class EdzestervController {
         if (!edzestervRepository.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
-        List<Gyakorlat> kapcsolodo = gyakorlatRepository.findByEdzestervId(id);
-        for (Gyakorlat g : kapcsolodo) {
-            g.setEdzesterv(null);
-        }
-        gyakorlatRepository.saveAll(kapcsolodo);
         edzestervRepository.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    private List<Gyakorlat> feloldGyakorlatok(List<Gyakorlat> bejovo) {
+        if (bejovo == null || bejovo.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<Long> idk = bejovo.stream()
+                .map(Gyakorlat::getId)
+                .filter(Objects::nonNull)
+                .toList();
+        return new ArrayList<>(gyakorlatRepository.findAllById(idk));
     }
 }

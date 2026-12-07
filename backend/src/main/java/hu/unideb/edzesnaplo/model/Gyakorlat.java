@@ -13,11 +13,6 @@ public class Gyakorlat {
     private String izomcsoport;
     private Integer sorozat;
     private Integer ismetles;
-    private Double sulyKg;
-
-    @ManyToOne
-    @JoinColumn(name = "edzesterv_id")
-    private Edzesterv edzesterv;
 
     public Gyakorlat() {}
 
@@ -35,10 +30,4 @@ public class Gyakorlat {
 
     public Integer getIsmetles() { return ismetles; }
     public void setIsmetles(Integer ismetles) { this.ismetles = ismetles; }
-
-    public Double getSulyKg() { return sulyKg; }
-    public void setSulyKg(Double sulyKg) { this.sulyKg = sulyKg; }
-
-    public Edzesterv getEdzesterv() { return edzesterv; }
-    public void setEdzesterv(Edzesterv edzesterv) { this.edzesterv = edzesterv; }
 }
