@@ -1,0 +1,107 @@
+﻿<div class="container">
+  <h1>Edzésnapló és Gyakorlatgyűjtemény</h1>
+
+  <div class="tabs">
+    <button [class.active]="aktivFul === 'edzestervek'" (click)="aktivFul = 'edzestervek'">
+      Edzéstervek ({{ edzestervek.length }})
+    </button>
+    <button [class.active]="aktivFul === 'gyakorlatok'" (click)="aktivFul = 'gyakorlatok'">
+      Gyakorlatok ({{ gyakorlatok.length }})
+    </button>
+  </div>
+
+  <div *ngIf="aktivFul === 'edzestervek'">
+    <form class="card" (ngSubmit)="mentEdzesterv()">
+      <h3>{{ edzestervForm.id ? 'Edzésterv szerkesztése' : 'Új edzésterv' }}</h3>
+      <div class="form-row">
+        <input type="text" placeholder="Név (pl. Felsőtest A)" [(ngModel)]="edzestervForm.nev" name="tNev" required>
+        <input type="text" placeholder="Cél (pl. Izomtömeg)" [(ngModel)]="edzestervForm.cel" name="tCel" required>
+        <select [(ngModel)]="edzestervForm.nehezseg" name="tNehezseg">
+          <option value="Kezdő">Kezdő</option>
+          <option value="Középhaladó">Középhaladó</option>
+          <option value="Haladó">Haladó</option>
+        </select>
+        <input type="number" placeholder="Idő (perc)" [(ngModel)]="edzestervForm.becsultIdoPerc" name="tIdo" required>
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn-primary">Mentés</button>
+        <button type="button" *ngIf="edzestervForm.id" (click)="megseEdzesterv()">Mégse</button>
+      </div>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Név</th>
+          <th>Cél</th>
+          <th>Nehézség</th>
+          <th>Becsült idő</th>
+          <th>Műveletek</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let terv of edzestervek">
+          <td>{{ terv.id }}</td>
+          <td>{{ terv.nev }}</td>
+          <td>{{ terv.cel }}</td>
+          <td>{{ terv.nehezseg }}</td>
+          <td>{{ terv.becsultIdoPerc }} perc</td>
+          <td>
+            <button (click)="szerkesztEdzesterv(terv)">Szerkesztés</button>
+            <button class="btn-danger" (click)="torolEdzesterv(terv.id)">Törlés</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="aktivFul === 'gyakorlatok'">
+    <form class="card" (ngSubmit)="mentGyakorlat()">
+      <h3>{{ gyakorlatForm.id ? 'Gyakorlat szerkesztése' : 'Új gyakorlat' }}</h3>
+      <div class="form-row">
+        <input type="text" placeholder="Gyakorlat neve" [(ngModel)]="gyakorlatForm.nev" name="gyNev" required>
+        <input type="text" placeholder="Izomcsoport" [(ngModel)]="gyakorlatForm.izomcsoport" name="gyIzom" required>
+        <input type="number" placeholder="Sorozat" [(ngModel)]="gyakorlatForm.sorozat" name="gySorozat" required>
+        <input type="number" placeholder="Ismétlés" [(ngModel)]="gyakorlatForm.ismetles" name="gyIsmetles" required>
+        <input type="number" step="0.5" placeholder="Súly (kg)" [(ngModel)]="gyakorlatForm.sulyKg" name="gySuly" required>
+        <select [(ngModel)]="kivalasztottEdzestervId" name="gyTerv">
+          <option [ngValue]="null">-- Nincs edzéstervhez rendelve --</option>
+          <option *ngFor="let terv of edzestervek" [ngValue]="terv.id">{{ terv.nev }}</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn-primary">Mentés</button>
+        <button type="button" *ngIf="gyakorlatForm.id" (click)="megseGyakorlat()">Mégse</button>
+      </div>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Gyakorlat</th>
+          <th>Izomcsoport</th>
+          <th>Sorozat × Ismétlés</th>
+          <th>Súly</th>
+          <th>Edzésterv</th>
+          <th>Műveletek</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let gy of gyakorlatok">
+          <td>{{ gy.id }}</td>
+          <td>{{ gy.nev }}</td>
+          <td>{{ gy.izomcsoport }}</td>
+          <td>{{ gy.sorozat }} × {{ gy.ismetles }}</td>
+          <td>{{ gy.sulyKg }} kg</td>
+          <td>{{ gy.edzesterv?.nev || '-' }}</td>
+          <td>
+            <button (click)="szerkesztGyakorlat(gy)">Szerkesztés</button>
+            <button class="btn-danger" (click)="torolGyakorlat(gy.id)">Törlés</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
