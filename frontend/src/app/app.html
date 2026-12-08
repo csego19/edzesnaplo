@@ -14,11 +14,10 @@
     <div class="alert alert-error" *ngIf="authHiba">{{ authHiba }}</div>
     <div class="alert alert-success" *ngIf="authSiker">{{ authSiker }}</div>
 
-    <!-- BEJELENTKEZÉS ŰRLAP -->
     <form *ngIf="authMod === 'login'" (ngSubmit)="bejelentkezes()" class="auth-form">
       <div class="field">
         <label>Felhasználónév</label>
-        <input type="text" placeholder="pl. admin vagy csaba" [(ngModel)]="loginForm.felhasznalonev" name="lNev" required>
+        <input type="text" placeholder="pl. csaba vagy admin" [(ngModel)]="loginForm.felhasznalonev" name="lNev" required>
       </div>
       <div class="field">
         <label>Jelszó</label>
@@ -28,12 +27,11 @@
 
       <div class="demo-hint">
         <strong>Teszt fiókok:</strong><br>
-        Admin: <code>admin</code> / <code>admin123</code><br>
-        Felhasználó: <code>csaba</code> / <code>user123</code>
+        Felhasználó (mintaadatokkal): <code>csaba</code> / <code>user123</code><br>
+        Admin (üres indulással): <code>admin</code> / <code>admin123</code>
       </div>
     </form>
 
-    <!-- REGISZTRÁCIÓ ŰRLAP -->
     <form *ngIf="authMod === 'register'" (ngSubmit)="regisztracio()" class="auth-form">
       <div class="field">
         <label>Felhasználónév</label>
@@ -56,7 +54,7 @@
   </div>
 </div>
 
-<!-- FŐ ALKALMAZÁS (BEJELENTKEZÉS UTÁN) -->
+<!-- FŐ ALKALMAZÁS -->
 <div class="page-wrapper" *ngIf="aktualisFelhasznalo">
   <header class="topbar">
     <div class="topbar-inner">
@@ -148,7 +146,7 @@
               </td>
             </tr>
             <tr *ngIf="gyakorlatok.length === 0">
-              <td colspan="5" class="empty">Még nincs létrehozott gyakorlat.</td>
+              <td colspan="5" class="empty">Még nincs létrehozott gyakorlatod.</td>
             </tr>
           </tbody>
         </table>
@@ -185,6 +183,10 @@
         </div>
       </form>
 
+      <div *ngIf="edzestervek.length === 0" class="card empty">
+        Még nincs létrehozott edzésterved. Hozz létre egyet a fenti űrlapon!
+      </div>
+
       <div class="plans-grid">
         <div *ngFor="let terv of edzestervek" class="card plan-card">
           <div class="plan-header">
@@ -218,7 +220,7 @@
               </div>
             </div>
             <div class="muted small" *ngIf="terv.gyakorlatok.length === 0">
-              Még nincs gyakorlat hozzárendelve. Válassz alább a listából!
+              Még nincs gyakorlat hozzárendelve. Válassz alább a saját gyakorlataidból!
             </div>
           </div>
 
@@ -245,6 +247,10 @@
           <p class="muted small" style="margin-top: -10px; margin-bottom: 14px;">
             Pipáld be az edzéstervet, és válaszd ki, heti hány alkalommal (1–7) szeretnél menni!
           </p>
+
+          <div *ngIf="edzestervek.length === 0" class="muted small">
+            Még nincs saját edzésterved. Előbb hozz létre egyet a 2. Edzéstervek fülön!
+          </div>
 
           <div class="schedule-list">
             <div *ngFor="let terv of edzestervek" class="schedule-item" [class.schedule-active]="terv.aktivNaptarban">
@@ -331,12 +337,12 @@
           <strong class="stat-value">{{ felhasznalok.length }}</strong>
         </div>
         <div class="card stat-card">
-          <span class="stat-label">Összes edzésterv</span>
-          <strong class="stat-value">{{ edzestervek.length }}</strong>
+          <span class="stat-label">Összes edzésterv a rendszerben</span>
+          <strong class="stat-value">{{ osszesEdzestervAdmin.length }}</strong>
         </div>
         <div class="card stat-card">
-          <span class="stat-label">Összes gyakorlat</span>
-          <strong class="stat-value">{{ gyakorlatok.length }}</strong>
+          <span class="stat-label">Összes gyakorlat a rendszerben</span>
+          <strong class="stat-value">{{ osszesGyakorlatAdmin.length }}</strong>
         </div>
       </div>
 
@@ -381,12 +387,13 @@
 
       <div class="table-card">
         <div class="table-title-bar">
-          <h3>Rendszerben lévő edzéstervek moderálása</h3>
+          <h3>Felhasználók edzésterveinek áttekintése</h3>
         </div>
         <table>
           <thead>
             <tr>
               <th>#</th>
+              <th>Tulajdonos</th>
               <th>Edzésterv neve</th>
               <th>Nehézség</th>
               <th>Időtartam</th>
@@ -395,8 +402,9 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let terv of edzestervek">
+            <tr *ngFor="let terv of osszesEdzestervAdmin">
               <td class="muted">{{ terv.id }}</td>
+              <td><span class="badge badge-blue">{{ terv.felhasznalo?.felhasznalonev || '-' }}</span></td>
               <td class="bold">{{ terv.nev }}</td>
               <td>{{ terv.nehezseg }}</td>
               <td>{{ terv.becsultIdoPerc }} perc</td>
@@ -404,6 +412,9 @@
               <td class="text-right">
                 <button class="btn btn-sm btn-danger" (click)="torolEdzesterv(terv.id)">Törlés</button>
               </td>
+            </tr>
+            <tr *ngIf="osszesEdzestervAdmin.length === 0">
+              <td colspan="7" class="empty">Nincs edzésterv a rendszerben.</td>
             </tr>
           </tbody>
         </table>

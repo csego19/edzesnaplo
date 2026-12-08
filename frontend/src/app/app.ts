@@ -21,7 +21,6 @@ export class App implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private apiUrl = 'http://localhost:8080/api';
 
-  // Hitelesítés állapot
   aktualisFelhasznalo: Felhasznalo | null = null;
   authMod: 'login' | 'register' = 'login';
   loginForm = { felhasznalonev: '', jelszo: '' };
@@ -29,12 +28,16 @@ export class App implements OnInit {
   authHiba: string = '';
   authSiker: string = '';
 
-  // Alkalmazás állapot
   aktivFul: 'gyakorlatok' | 'edzestervek' | 'naptar' | 'admin' = 'gyakorlatok';
 
+  // Saját profil adatai
   edzestervek: Edzesterv[] = [];
   gyakorlatok: Gyakorlat[] = [];
+
+  // Admin áttekintő adatok
   felhasznalok: Felhasznalo[] = [];
+  osszesEdzestervAdmin: Edzesterv[] = [];
+  osszesGyakorlatAdmin: Gyakorlat[] = [];
 
   gyakorlatForm: Gyakorlat = this.uresGyakorlat();
   edzestervForm: Edzesterv = this.uresEdzesterv();
@@ -57,7 +60,7 @@ export class App implements OnInit {
         this.aktualisFelhasznalo = JSON.parse(mentett);
         this.betoltMindent();
         if (this.aktualisFelhasznalo?.szerepkor === 'ADMIN') {
-          this.betoltFelhasznalok();
+          this.betoltAdminAdatok();
         }
       } catch {
         localStorage.removeItem('edzesnaplo_user');
@@ -65,7 +68,7 @@ export class App implements OnInit {
     }
   }
 
-  // --- BEJELENTKEZÉS ÉS REGISZTRÁCIÓ ---
+  // --- HITELESÍTÉS ---
   valtsAuthMod(mod: 'login' | 'register'): void {
     this.authMod = mod;
     this.authHiba = '';
@@ -82,9 +85,11 @@ export class App implements OnInit {
         localStorage.setItem('edzesnaplo_user', JSON.stringify(user));
         this.loginForm = { felhasznalonev: '', jelszo: '' };
         this.aktivFul = 'gyakorlatok';
+        this.edzestervek = [];
+        this.gyakorlatok = [];
         this.betoltMindent();
         if (user.szerepkor === 'ADMIN') {
-          this.betoltFelhasznalok();
+          this.betoltAdminAdatok();
         }
         this.cdr.detectChanges();
       },
@@ -127,6 +132,13 @@ export class App implements OnInit {
 
   kijelentkezes(): void {
     this.aktualisFelhasznalo = null;
+    this.edzestervek = [];
+    this.gyakorlatok = [];
+    this.felhasznalok = [];
+    this.osszesEdzestervAdmin = [];
+    this.osszesGyakorlatAdmin = [];
+    this.gyakorlatForm = this.uresGyakorlat();
+    this.edzestervForm = this.uresEdzesterv();
     localStorage.removeItem('edzesnaplo_user');
     this.aktivFul = 'gyakorlatok';
     this.cdr.detectChanges();
@@ -135,14 +147,22 @@ export class App implements OnInit {
   valtsFult(ful: 'gyakorlatok' | 'edzestervek' | 'naptar' | 'admin'): void {
     this.aktivFul = ful;
     if (ful === 'admin' && this.aktualisFelhasznalo?.szerepkor === 'ADMIN') {
-      this.betoltFelhasznalok();
+      this.betoltAdminAdatok();
     }
   }
 
-  // --- ADMIN MŰVELETEK ---
-  betoltFelhasznalok(): void {
+  // --- ADMIN ADATOK ---
+  betoltAdminAdatok(): void {
     this.http.get<Felhasznalo[]>(`${this.apiUrl}/admin/felhasznalok`).subscribe(adat => {
       this.felhasznalok = adat;
+      this.cdr.detectChanges();
+    });
+    this.http.get<Edzesterv[]>(`${this.apiUrl}/edzestervek`).subscribe(adat => {
+      this.osszesEdzestervAdmin = adat;
+      this.cdr.detectChanges();
+    });
+    this.http.get<Gyakorlat[]>(`${this.apiUrl}/gyakorlatok`).subscribe(adat => {
+      this.osszesGyakorlatAdmin = adat;
       this.cdr.detectChanges();
     });
   }
@@ -150,24 +170,31 @@ export class App implements OnInit {
   szerepkorValtas(user: Felhasznalo): void {
     if (!user.id) return;
     this.http.put<Felhasznalo>(`${this.apiUrl}/admin/felhasznalok/${user.id}/szerepkor`, {}).subscribe(() => {
-      this.betoltFelhasznalok();
+      this.betoltAdminAdatok();
     });
   }
 
   torolFelhasznalo(id?: number): void {
     if (!id || id === this.aktualisFelhasznalo?.id) return;
     this.http.delete(`${this.apiUrl}/admin/felhasznalok/${id}`).subscribe(() => {
-      this.betoltFelhasznalok();
+      this.betoltAdminAdatok();
     });
   }
 
-  // --- ADATOK BETÖLTÉSE ---
+  // --- SAJÁT PROFIL ADATAINAK BETÖLTÉSE ---
   betoltMindent(): void {
-    this.http.get<Gyakorlat[]>(`${this.apiUrl}/gyakorlatok`).subscribe(adat => {
+    const userId = this.aktualisFelhasznalo?.id;
+    if (!userId) {
+      this.gyakorlatok = [];
+      this.edzestervek = [];
+      return;
+    }
+
+    this.http.get<Gyakorlat[]>(`${this.apiUrl}/gyakorlatok?felhasznaloId=${userId}`).subscribe(adat => {
       this.gyakorlatok = adat;
       this.cdr.detectChanges();
     });
-    this.http.get<Edzesterv[]>(`${this.apiUrl}/edzestervek`).subscribe(adat => {
+    this.http.get<Edzesterv[]>(`${this.apiUrl}/edzestervek?felhasznaloId=${userId}`).subscribe(adat => {
       this.edzestervek = adat;
       for (const t of adat) {
         if (t.id && this.kivalasztottGyakorlatIdTervhez[t.id] === undefined) {
@@ -180,6 +207,9 @@ export class App implements OnInit {
 
   // --- GYAKORLATOK CRUD ---
   mentGyakorlat(): void {
+    const userId = this.aktualisFelhasznalo?.id;
+    if (!userId) return;
+
     if (this.gyakorlatForm.id) {
       this.http.put(`${this.apiUrl}/gyakorlatok/${this.gyakorlatForm.id}`, this.gyakorlatForm)
         .subscribe(() => {
@@ -187,7 +217,7 @@ export class App implements OnInit {
           this.megseGyakorlat();
         });
     } else {
-      this.http.post(`${this.apiUrl}/gyakorlatok`, this.gyakorlatForm)
+      this.http.post(`${this.apiUrl}/gyakorlatok?felhasznaloId=${userId}`, this.gyakorlatForm)
         .subscribe(() => {
           this.betoltMindent();
           this.megseGyakorlat();
@@ -216,6 +246,9 @@ export class App implements OnInit {
 
   // --- EDZÉSTERVEK CRUD ---
   mentEdzesterv(): void {
+    const userId = this.aktualisFelhasznalo?.id;
+    if (!userId) return;
+
     if (this.edzestervForm.id) {
       this.http.put(`${this.apiUrl}/edzestervek/${this.edzestervForm.id}`, this.edzestervForm)
         .subscribe(() => {
@@ -223,7 +256,7 @@ export class App implements OnInit {
           this.megseEdzesterv();
         });
     } else {
-      this.http.post(`${this.apiUrl}/edzestervek`, this.edzestervForm)
+      this.http.post(`${this.apiUrl}/edzestervek?felhasznaloId=${userId}`, this.edzestervForm)
         .subscribe(() => {
           this.betoltMindent();
           this.megseEdzesterv();
@@ -242,6 +275,9 @@ export class App implements OnInit {
     if (!id) return;
     this.http.delete(`${this.apiUrl}/edzestervek/${id}`).subscribe(() => {
       this.betoltMindent();
+      if (this.aktualisFelhasznalo?.szerepkor === 'ADMIN') {
+        this.betoltAdminAdatok();
+      }
     });
   }
 

@@ -12,6 +12,7 @@ export interface Gyakorlat {
   izomcsoport: string;
   sorozat: number;
   ismetles: number;
+  felhasznalo?: Felhasznalo;
 }
 
 export interface Edzesterv {
@@ -22,5 +23,6 @@ export interface Edzesterv {
   aktivNaptarban: boolean;
   kezdoDatum: string;
   hetiAlkalom: number;
+  felhasznalo?: Felhasznalo;
   gyakorlatok: Gyakorlat[];
 }

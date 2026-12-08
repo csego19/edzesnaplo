@@ -2,7 +2,6 @@ package hu.unideb.edzesnaplo.controller;
 
 import hu.unideb.edzesnaplo.model.Felhasznalo;
 import hu.unideb.edzesnaplo.repository.FelhasznaloRepository;
-import jakarta.annotation.PostConstruct;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,25 +23,6 @@ public class AuthController {
         this.felhasznaloRepository = felhasznaloRepository;
     }
 
-    @PostConstruct
-    public void initAlapFelhasznalok() {
-        if (felhasznaloRepository.count() == 0) {
-            Felhasznalo admin = new Felhasznalo();
-            admin.setFelhasznalonev("admin");
-            admin.setEmail("admin@edzesnaplo.hu");
-            admin.setJelszo(hashJelszo("admin123"));
-            admin.setSzerepkor("ADMIN");
-            felhasznaloRepository.save(admin);
-
-            Felhasznalo user = new Felhasznalo();
-            user.setFelhasznalonev("csaba");
-            user.setEmail("csaba@edzesnaplo.hu");
-            user.setJelszo(hashJelszo("user123"));
-            user.setSzerepkor("USER");
-            felhasznaloRepository.save(user);
-        }
-    }
-
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody Felhasznalo uj) {
         if (uj.getFelhasznalonev() == null || uj.getFelhasznalonev().trim().isEmpty()
@@ -61,8 +41,7 @@ public class AuthController {
         mentendo.setJelszo(hashJelszo(uj.getJelszo()));
         mentendo.setSzerepkor("USER");
 
-        Felhasznalo mentett = felhasznaloRepository.save(mentendo);
-        return ResponseEntity.ok(mentett);
+        return ResponseEntity.ok(felhasznaloRepository.save(mentendo));
     }
 
     @PostMapping("/login")

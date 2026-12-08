@@ -19,6 +19,10 @@ public class Edzesterv {
     private LocalDate kezdoDatum;
     private Integer hetiAlkalom = 3;
 
+    @ManyToOne
+    @JoinColumn(name = "felhasznalo_id")
+    private Felhasznalo felhasznalo;
+
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
         name = "edzesterv_gyakorlat",
@@ -49,6 +53,9 @@ public class Edzesterv {
 
     public Integer getHetiAlkalom() { return hetiAlkalom; }
     public void setHetiAlkalom(Integer hetiAlkalom) { this.hetiAlkalom = hetiAlkalom; }
+
+    public Felhasznalo getFelhasznalo() { return felhasznalo; }
+    public void setFelhasznalo(Felhasznalo felhasznalo) { this.felhasznalo = felhasznalo; }
 
     public List<Gyakorlat> getGyakorlatok() { return gyakorlatok; }
     public void setGyakorlatok(List<Gyakorlat> gyakorlatok) { this.gyakorlatok = gyakorlatok; }

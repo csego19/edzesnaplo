@@ -1,7 +1,9 @@
 package hu.unideb.edzesnaplo.controller;
 
 import hu.unideb.edzesnaplo.model.Felhasznalo;
+import hu.unideb.edzesnaplo.repository.EdzestervRepository;
 import hu.unideb.edzesnaplo.repository.FelhasznaloRepository;
+import hu.unideb.edzesnaplo.repository.GyakorlatRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,9 +15,15 @@ import java.util.List;
 public class AdminController {
 
     private final FelhasznaloRepository felhasznaloRepository;
+    private final EdzestervRepository edzestervRepository;
+    private final GyakorlatRepository gyakorlatRepository;
 
-    public AdminController(FelhasznaloRepository felhasznaloRepository) {
+    public AdminController(FelhasznaloRepository felhasznaloRepository,
+                           EdzestervRepository edzestervRepository,
+                           GyakorlatRepository gyakorlatRepository) {
         this.felhasznaloRepository = felhasznaloRepository;
+        this.edzestervRepository = edzestervRepository;
+        this.gyakorlatRepository = gyakorlatRepository;
     }
 
     @GetMapping("/felhasznalok")
@@ -38,6 +46,8 @@ public class AdminController {
         if (!felhasznaloRepository.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
+        edzestervRepository.deleteAll(edzestervRepository.findByFelhasznaloId(id));
+        gyakorlatRepository.deleteAll(gyakorlatRepository.findByFelhasznaloId(id));
         felhasznaloRepository.deleteById(id);
         return ResponseEntity.noContent().build();
     }

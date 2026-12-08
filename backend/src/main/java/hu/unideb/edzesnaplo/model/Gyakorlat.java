@@ -14,6 +14,10 @@ public class Gyakorlat {
     private Integer sorozat;
     private Integer ismetles;
 
+    @ManyToOne
+    @JoinColumn(name = "felhasznalo_id")
+    private Felhasznalo felhasznalo;
+
     public Gyakorlat() {}
 
     public Long getId() { return id; }
@@ -30,4 +34,7 @@ public class Gyakorlat {
 
     public Integer getIsmetles() { return ismetles; }
     public void setIsmetles(Integer ismetles) { this.ismetles = ismetles; }
+
+    public Felhasznalo getFelhasznalo() { return felhasznalo; }
+    public void setFelhasznalo(Felhasznalo felhasznalo) { this.felhasznalo = felhasznalo; }
 }

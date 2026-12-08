@@ -1,8 +1,10 @@
 package hu.unideb.edzesnaplo.controller;
 
 import hu.unideb.edzesnaplo.model.Edzesterv;
+import hu.unideb.edzesnaplo.model.Felhasznalo;
 import hu.unideb.edzesnaplo.model.Gyakorlat;
 import hu.unideb.edzesnaplo.repository.EdzestervRepository;
+import hu.unideb.edzesnaplo.repository.FelhasznaloRepository;
 import hu.unideb.edzesnaplo.repository.GyakorlatRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,20 +20,33 @@ public class EdzestervController {
 
     private final EdzestervRepository edzestervRepository;
     private final GyakorlatRepository gyakorlatRepository;
+    private final FelhasznaloRepository felhasznaloRepository;
 
-    public EdzestervController(EdzestervRepository edzestervRepository, GyakorlatRepository gyakorlatRepository) {
+    public EdzestervController(EdzestervRepository edzestervRepository,
+                               GyakorlatRepository gyakorlatRepository,
+                               FelhasznaloRepository felhasznaloRepository) {
         this.edzestervRepository = edzestervRepository;
         this.gyakorlatRepository = gyakorlatRepository;
+        this.felhasznaloRepository = felhasznaloRepository;
     }
 
     @GetMapping
-    public List<Edzesterv> getAll() {
+    public List<Edzesterv> getAll(@RequestParam(required = false) Long felhasznaloId) {
+        if (felhasznaloId != null) {
+            return edzestervRepository.findByFelhasznaloId(felhasznaloId);
+        }
         return edzestervRepository.findAll();
     }
 
     @PostMapping
-    public Edzesterv create(@RequestBody Edzesterv edzesterv) {
+    public Edzesterv create(@RequestBody Edzesterv edzesterv, @RequestParam(required = false) Long felhasznaloId) {
         edzesterv.setId(null);
+        Long tulajId = felhasznaloId != null ? felhasznaloId
+                : (edzesterv.getFelhasznalo() != null ? edzesterv.getFelhasznalo().getId() : null);
+        if (tulajId != null) {
+            Felhasznalo tulaj = felhasznaloRepository.findById(tulajId).orElse(null);
+            edzesterv.setFelhasznalo(tulaj);
+        }
         edzesterv.setGyakorlatok(feloldGyakorlatok(edzesterv.getGyakorlatok()));
         return edzestervRepository.save(edzesterv);
     }

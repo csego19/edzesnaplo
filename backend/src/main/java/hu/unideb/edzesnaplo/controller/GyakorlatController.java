@@ -1,8 +1,10 @@
 package hu.unideb.edzesnaplo.controller;
 
 import hu.unideb.edzesnaplo.model.Edzesterv;
+import hu.unideb.edzesnaplo.model.Felhasznalo;
 import hu.unideb.edzesnaplo.model.Gyakorlat;
 import hu.unideb.edzesnaplo.repository.EdzestervRepository;
+import hu.unideb.edzesnaplo.repository.FelhasznaloRepository;
 import hu.unideb.edzesnaplo.repository.GyakorlatRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,20 +18,33 @@ public class GyakorlatController {
 
     private final GyakorlatRepository gyakorlatRepository;
     private final EdzestervRepository edzestervRepository;
+    private final FelhasznaloRepository felhasznaloRepository;
 
-    public GyakorlatController(GyakorlatRepository gyakorlatRepository, EdzestervRepository edzestervRepository) {
+    public GyakorlatController(GyakorlatRepository gyakorlatRepository,
+                               EdzestervRepository edzestervRepository,
+                               FelhasznaloRepository felhasznaloRepository) {
         this.gyakorlatRepository = gyakorlatRepository;
         this.edzestervRepository = edzestervRepository;
+        this.felhasznaloRepository = felhasznaloRepository;
     }
 
     @GetMapping
-    public List<Gyakorlat> getAll() {
+    public List<Gyakorlat> getAll(@RequestParam(required = false) Long felhasznaloId) {
+        if (felhasznaloId != null) {
+            return gyakorlatRepository.findByFelhasznaloId(felhasznaloId);
+        }
         return gyakorlatRepository.findAll();
     }
 
     @PostMapping
-    public Gyakorlat create(@RequestBody Gyakorlat gyakorlat) {
+    public Gyakorlat create(@RequestBody Gyakorlat gyakorlat, @RequestParam(required = false) Long felhasznaloId) {
         gyakorlat.setId(null);
+        Long tulajId = felhasznaloId != null ? felhasznaloId
+                : (gyakorlat.getFelhasznalo() != null ? gyakorlat.getFelhasznalo().getId() : null);
+        if (tulajId != null) {
+            Felhasznalo tulaj = felhasznaloRepository.findById(tulajId).orElse(null);
+            gyakorlat.setFelhasznalo(tulaj);
+        }
         return gyakorlatRepository.save(gyakorlat);
     }
 
