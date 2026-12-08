@@ -1,3 +1,11 @@
+export interface Felhasznalo {
+  id?: number;
+  felhasznalonev: string;
+  email: string;
+  jelszo?: string;
+  szerepkor: 'USER' | 'ADMIN';
+}
+
 export interface Gyakorlat {
   id?: number;
   nev: string;

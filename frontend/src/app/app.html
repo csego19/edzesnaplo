@@ -1,25 +1,101 @@
-<div class="page-wrapper">
+<!-- BEJELENTKEZÉS ÉS REGISZTRÁCIÓ KÉPERNYŐ -->
+<div class="auth-wrapper" *ngIf="!aktualisFelhasznalo">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h1>Edzésnapló</h1>
+      <p>Jelentkezz be a fiókodba, vagy hozz létre egy újat</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button type="button" [class.active]="authMod === 'login'" (click)="valtsAuthMod('login')">Bejelentkezés</button>
+      <button type="button" [class.active]="authMod === 'register'" (click)="valtsAuthMod('register')">Regisztráció</button>
+    </div>
+
+    <div class="alert alert-error" *ngIf="authHiba">{{ authHiba }}</div>
+    <div class="alert alert-success" *ngIf="authSiker">{{ authSiker }}</div>
+
+    <!-- BEJELENTKEZÉS ŰRLAP -->
+    <form *ngIf="authMod === 'login'" (ngSubmit)="bejelentkezes()" class="auth-form">
+      <div class="field">
+        <label>Felhasználónév</label>
+        <input type="text" placeholder="pl. admin vagy csaba" [(ngModel)]="loginForm.felhasznalonev" name="lNev" required>
+      </div>
+      <div class="field">
+        <label>Jelszó</label>
+        <input type="password" placeholder="••••••••" [(ngModel)]="loginForm.jelszo" name="lJelszo" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Belépés</button>
+
+      <div class="demo-hint">
+        <strong>Teszt fiókok:</strong><br>
+        Admin: <code>admin</code> / <code>admin123</code><br>
+        Felhasználó: <code>csaba</code> / <code>user123</code>
+      </div>
+    </form>
+
+    <!-- REGISZTRÁCIÓ ŰRLAP -->
+    <form *ngIf="authMod === 'register'" (ngSubmit)="regisztracio()" class="auth-form">
+      <div class="field">
+        <label>Felhasználónév</label>
+        <input type="text" placeholder="Válassz felhasználónevet" [(ngModel)]="registerForm.felhasznalonev" name="rNev" required>
+      </div>
+      <div class="field">
+        <label>E-mail cím</label>
+        <input type="email" placeholder="nev@pelda.hu" [(ngModel)]="registerForm.email" name="rEmail" required>
+      </div>
+      <div class="field">
+        <label>Jelszó</label>
+        <input type="password" placeholder="Legalább 4 karakter" [(ngModel)]="registerForm.jelszo" name="rJelszo" required>
+      </div>
+      <div class="field">
+        <label>Jelszó megerősítése</label>
+        <input type="password" placeholder="Jelszó újra" [(ngModel)]="registerForm.jelszoUjra" name="rJelszo2" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Regisztráció mentése</button>
+    </form>
+  </div>
+</div>
+
+<!-- FŐ ALKALMAZÁS (BEJELENTKEZÉS UTÁN) -->
+<div class="page-wrapper" *ngIf="aktualisFelhasznalo">
   <header class="topbar">
     <div class="topbar-inner">
       <div>
         <h1>Edzésnapló & Gyakorlatgyűjtemény</h1>
-        <p class="subtitle">1. Gyakorlatok felvétele &rarr; 2. Edzéstervek összeállítása &rarr; 3. Naptár ütemezés</p>
+        <p class="subtitle">1. Gyakorlatok &rarr; 2. Edzéstervek &rarr; 3. Naptár ütemezés</p>
       </div>
-      <div class="tabs">
-        <button [class.active]="aktivFul === 'gyakorlatok'" (click)="aktivFul = 'gyakorlatok'">
-          1. Gyakorlatok <span class="count">{{ gyakorlatok.length }}</span>
-        </button>
-        <button [class.active]="aktivFul === 'edzestervek'" (click)="aktivFul = 'edzestervek'">
-          2. Edzéstervek <span class="count">{{ edzestervek.length }}</span>
-        </button>
-        <button [class.active]="aktivFul === 'naptar'" (click)="aktivFul = 'naptar'">
-          3. Naptár
-        </button>
+
+      <div class="topbar-right">
+        <div class="tabs">
+          <button [class.active]="aktivFul === 'gyakorlatok'" (click)="valtsFult('gyakorlatok')">
+            1. Gyakorlatok <span class="count">{{ gyakorlatok.length }}</span>
+          </button>
+          <button [class.active]="aktivFul === 'edzestervek'" (click)="valtsFult('edzestervek')">
+            2. Edzéstervek <span class="count">{{ edzestervek.length }}</span>
+          </button>
+          <button [class.active]="aktivFul === 'naptar'" (click)="valtsFult('naptar')">
+            3. Naptár
+          </button>
+          <button *ngIf="aktualisFelhasznalo.szerepkor === 'ADMIN'"
+                  [class.active]="aktivFul === 'admin'"
+                  (click)="valtsFult('admin')">
+            4. Admin felület
+          </button>
+        </div>
+
+        <div class="user-box">
+          <span class="user-name">{{ aktualisFelhasznalo.felhasznalonev }}</span>
+          <span class="role-pill" [class.role-admin]="aktualisFelhasznalo.szerepkor === 'ADMIN'">
+            {{ aktualisFelhasznalo.szerepkor }}
+          </span>
+          <button type="button" class="btn-logout" (click)="kijelentkezes()">Kilépés</button>
+        </div>
       </div>
     </div>
   </header>
 
   <main class="container">
+    <!-- 1. GYAKORLATOK -->
     <section *ngIf="aktivFul === 'gyakorlatok'">
       <form class="card" (ngSubmit)="mentGyakorlat()">
         <h3>{{ gyakorlatForm.id ? 'Gyakorlat szerkesztése' : 'Új gyakorlat felvétele (pl. Futás, Fekvenyomás)' }}</h3>
@@ -30,7 +106,7 @@
           </div>
           <div class="field">
             <label>Típus / Izomcsoport</label>
-            <input type="text" placeholder="pl. Mell, Láb" [(ngModel)]="gyakorlatForm.izomcsoport" name="gyIzom" required>
+            <input type="text" placeholder="pl. Kardió, Mell, Láb" [(ngModel)]="gyakorlatForm.izomcsoport" name="gyIzom" required>
           </div>
           <div class="field">
             <label>Sorozat</label>
@@ -79,6 +155,7 @@
       </div>
     </section>
 
+    <!-- 2. EDZÉSTERVEK -->
     <section *ngIf="aktivFul === 'edzestervek'">
       <form class="card" (ngSubmit)="mentEdzesterv()">
         <h3>{{ edzestervForm.id ? 'Edzésterv szerkesztése' : 'Új edzésterv létrehozása (pl. Kardió nap, Felsőtest edzés)' }}</h3>
@@ -160,6 +237,7 @@
       </div>
     </section>
 
+    <!-- 3. NAPTÁR -->
     <section *ngIf="aktivFul === 'naptar'" class="calendar-layout">
       <div class="schedule-sidebar">
         <div class="card">
@@ -242,6 +320,93 @@
             </div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- 4. ADMIN FELÜLET -->
+    <section *ngIf="aktivFul === 'admin' && aktualisFelhasznalo.szerepkor === 'ADMIN'">
+      <div class="stats-grid">
+        <div class="card stat-card">
+          <span class="stat-label">Regisztrált felhasználók</span>
+          <strong class="stat-value">{{ felhasznalok.length }}</strong>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-label">Összes edzésterv</span>
+          <strong class="stat-value">{{ edzestervek.length }}</strong>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-label">Összes gyakorlat</span>
+          <strong class="stat-value">{{ gyakorlatok.length }}</strong>
+        </div>
+      </div>
+
+      <div class="table-card" style="margin-bottom: 24px;">
+        <div class="table-title-bar">
+          <h3>Regisztrált felhasználók kezelése</h3>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Felhasználónév</th>
+              <th>E-mail cím</th>
+              <th>Szerepkör</th>
+              <th class="text-right">Admin műveletek</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let u of felhasznalok">
+              <td class="muted">{{ u.id }}</td>
+              <td class="bold">{{ u.felhasznalonev }}</td>
+              <td>{{ u.email || '-' }}</td>
+              <td>
+                <span class="badge" [class.badge-amber]="u.szerepkor === 'ADMIN'" [class.badge-blue]="u.szerepkor === 'USER'">
+                  {{ u.szerepkor }}
+                </span>
+              </td>
+              <td class="text-right">
+                <button class="btn btn-sm" (click)="szerepkorValtas(u)">
+                  {{ u.szerepkor === 'ADMIN' ? 'Visszaminősítés (USER)' : 'Admin jog adása' }}
+                </button>
+                <button class="btn btn-sm btn-danger"
+                        [disabled]="u.id === aktualisFelhasznalo.id"
+                        (click)="torolFelhasznalo(u.id)">
+                  Törlés
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-card">
+        <div class="table-title-bar">
+          <h3>Rendszerben lévő edzéstervek moderálása</h3>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Edzésterv neve</th>
+              <th>Nehézség</th>
+              <th>Időtartam</th>
+              <th>Gyakorlatok</th>
+              <th class="text-right">Művelet</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let terv of edzestervek">
+              <td class="muted">{{ terv.id }}</td>
+              <td class="bold">{{ terv.nev }}</td>
+              <td>{{ terv.nehezseg }}</td>
+              <td>{{ terv.becsultIdoPerc }} perc</td>
+              <td>{{ terv.gyakorlatok.length }} db</td>
+              <td class="text-right">
+                <button class="btn btn-sm btn-danger" (click)="torolEdzesterv(terv.id)">Törlés</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
   </main>

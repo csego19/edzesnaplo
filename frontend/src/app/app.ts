@@ -2,7 +2,7 @@ import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { Edzesterv, Gyakorlat } from './models';
+import { Edzesterv, Felhasznalo, Gyakorlat } from './models';
 
 export interface NaptarCella {
   nap: number | null;
@@ -21,10 +21,20 @@ export class App implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private apiUrl = 'http://localhost:8080/api';
 
-  aktivFul: 'gyakorlatok' | 'edzestervek' | 'naptar' = 'gyakorlatok';
+  // Hitelesítés állapot
+  aktualisFelhasznalo: Felhasznalo | null = null;
+  authMod: 'login' | 'register' = 'login';
+  loginForm = { felhasznalonev: '', jelszo: '' };
+  registerForm = { felhasznalonev: '', email: '', jelszo: '', jelszoUjra: '' };
+  authHiba: string = '';
+  authSiker: string = '';
+
+  // Alkalmazás állapot
+  aktivFul: 'gyakorlatok' | 'edzestervek' | 'naptar' | 'admin' = 'gyakorlatok';
 
   edzestervek: Edzesterv[] = [];
   gyakorlatok: Gyakorlat[] = [];
+  felhasznalok: Felhasznalo[] = [];
 
   gyakorlatForm: Gyakorlat = this.uresGyakorlat();
   edzestervForm: Edzesterv = this.uresEdzesterv();
@@ -41,9 +51,117 @@ export class App implements OnInit {
   ];
 
   ngOnInit(): void {
-    this.betoltMindent();
+    const mentett = localStorage.getItem('edzesnaplo_user');
+    if (mentett) {
+      try {
+        this.aktualisFelhasznalo = JSON.parse(mentett);
+        this.betoltMindent();
+        if (this.aktualisFelhasznalo?.szerepkor === 'ADMIN') {
+          this.betoltFelhasznalok();
+        }
+      } catch {
+        localStorage.removeItem('edzesnaplo_user');
+      }
+    }
   }
 
+  // --- BEJELENTKEZÉS ÉS REGISZTRÁCIÓ ---
+  valtsAuthMod(mod: 'login' | 'register'): void {
+    this.authMod = mod;
+    this.authHiba = '';
+    this.authSiker = '';
+  }
+
+  bejelentkezes(): void {
+    this.authHiba = '';
+    this.authSiker = '';
+
+    this.http.post<Felhasznalo>(`${this.apiUrl}/auth/login`, this.loginForm).subscribe({
+      next: (user) => {
+        this.aktualisFelhasznalo = user;
+        localStorage.setItem('edzesnaplo_user', JSON.stringify(user));
+        this.loginForm = { felhasznalonev: '', jelszo: '' };
+        this.aktivFul = 'gyakorlatok';
+        this.betoltMindent();
+        if (user.szerepkor === 'ADMIN') {
+          this.betoltFelhasznalok();
+        }
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.authHiba = err.error?.uzenet || 'Sikertelen bejelentkezés!';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  regisztracio(): void {
+    this.authHiba = '';
+    this.authSiker = '';
+
+    if (this.registerForm.jelszo !== this.registerForm.jelszoUjra) {
+      this.authHiba = 'A két jelszó nem egyezik meg!';
+      return;
+    }
+
+    const kuldendo = {
+      felhasznalonev: this.registerForm.felhasznalonev,
+      email: this.registerForm.email,
+      jelszo: this.registerForm.jelszo
+    };
+
+    this.http.post<Felhasznalo>(`${this.apiUrl}/auth/register`, kuldendo).subscribe({
+      next: () => {
+        this.authSiker = 'Sikeres regisztráció! Most már bejelentkezhetsz.';
+        this.loginForm.felhasznalonev = this.registerForm.felhasznalonev;
+        this.registerForm = { felhasznalonev: '', email: '', jelszo: '', jelszoUjra: '' };
+        this.authMod = 'login';
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.authHiba = err.error?.uzenet || 'Hiba történt a regisztráció során!';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  kijelentkezes(): void {
+    this.aktualisFelhasznalo = null;
+    localStorage.removeItem('edzesnaplo_user');
+    this.aktivFul = 'gyakorlatok';
+    this.cdr.detectChanges();
+  }
+
+  valtsFult(ful: 'gyakorlatok' | 'edzestervek' | 'naptar' | 'admin'): void {
+    this.aktivFul = ful;
+    if (ful === 'admin' && this.aktualisFelhasznalo?.szerepkor === 'ADMIN') {
+      this.betoltFelhasznalok();
+    }
+  }
+
+  // --- ADMIN MŰVELETEK ---
+  betoltFelhasznalok(): void {
+    this.http.get<Felhasznalo[]>(`${this.apiUrl}/admin/felhasznalok`).subscribe(adat => {
+      this.felhasznalok = adat;
+      this.cdr.detectChanges();
+    });
+  }
+
+  szerepkorValtas(user: Felhasznalo): void {
+    if (!user.id) return;
+    this.http.put<Felhasznalo>(`${this.apiUrl}/admin/felhasznalok/${user.id}/szerepkor`, {}).subscribe(() => {
+      this.betoltFelhasznalok();
+    });
+  }
+
+  torolFelhasznalo(id?: number): void {
+    if (!id || id === this.aktualisFelhasznalo?.id) return;
+    this.http.delete(`${this.apiUrl}/admin/felhasznalok/${id}`).subscribe(() => {
+      this.betoltFelhasznalok();
+    });
+  }
+
+  // --- ADATOK BETÖLTÉSE ---
   betoltMindent(): void {
     this.http.get<Gyakorlat[]>(`${this.apiUrl}/gyakorlatok`).subscribe(adat => {
       this.gyakorlatok = adat;
@@ -60,6 +178,7 @@ export class App implements OnInit {
     });
   }
 
+  // --- GYAKORLATOK CRUD ---
   mentGyakorlat(): void {
     if (this.gyakorlatForm.id) {
       this.http.put(`${this.apiUrl}/gyakorlatok/${this.gyakorlatForm.id}`, this.gyakorlatForm)
@@ -92,9 +211,10 @@ export class App implements OnInit {
   }
 
   private uresGyakorlat(): Gyakorlat {
-    return { nev: '', izomcsoport: '', sorozat: 4, ismetles: 10 };
+    return { nev: '', izomcsoport: 'Kardió', sorozat: 1, ismetles: 30 };
   }
 
+  // --- EDZÉSTERVEK CRUD ---
   mentEdzesterv(): void {
     if (this.edzestervForm.id) {
       this.http.put(`${this.apiUrl}/edzestervek/${this.edzestervForm.id}`, this.edzestervForm)
@@ -179,6 +299,7 @@ export class App implements OnInit {
     };
   }
 
+  // --- NAPTÁR ---
   napKivalasztasa(datum: string | null): void {
     if (datum) {
       this.kivalasztottDatum = datum;

@@ -6,16 +6,131 @@
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
+/* BEJELENTKEZÉS / REGISZTRÁCIÓ */
+.auth-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 28px 32px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+}
+
+.auth-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.auth-header h1 {
+  margin: 0;
+  font-size: 26px;
+  color: #0f172a;
+}
+
+.auth-header p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #64748b;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+.auth-tabs button {
+  border: none;
+  background: transparent;
+  padding: 9px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #475569;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.auth-tabs button.active {
+  background: #ffffff;
+  color: #2563eb;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.btn-block {
+  width: 100%;
+  padding: 10px;
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+.alert {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.alert-error {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.alert-success {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.demo-hint {
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #475569;
+  line-height: 1.6;
+}
+
+.demo-hint code {
+  background: #e2e8f0;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: #0f172a;
+}
+
+/* FELSŐ NAVIGÁCIÓS SÁV */
 .topbar {
   background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
   color: #ffffff;
-  padding: 22px 0;
+  padding: 20px 0;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
   margin-bottom: 28px;
 }
 
 .topbar-inner {
-  max-width: 1180px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 0 20px;
   display: flex;
@@ -25,11 +140,19 @@
   gap: 16px;
 }
 
-.topbar h1 { margin: 0; font-size: 23px; font-weight: 700; }
+.topbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.topbar h1 { margin: 0; font-size: 22px; font-weight: 700; }
 .subtitle { margin: 4px 0 0; font-size: 13px; color: #cbd5e1; }
 
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   background: rgba(255, 255, 255, 0.1);
   padding: 5px;
@@ -37,17 +160,17 @@
 }
 
 .tabs button {
-  padding: 8px 15px;
+  padding: 8px 14px;
   border: none;
   background: transparent;
   color: #e2e8f0;
   border-radius: 7px;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 13px;
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   transition: all 0.15s ease;
 }
 
@@ -57,15 +180,57 @@
 .count {
   background: #e2e8f0;
   color: #0f172a;
-  font-size: 12px;
+  font-size: 11px;
   padding: 1px 7px;
   border-radius: 999px;
 }
 
 .tabs button:not(.active) .count { background: rgba(255, 255, 255, 0.2); color: #ffffff; }
 
+.user-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 6px 12px;
+  border-radius: 10px;
+}
+
+.user-name { font-weight: 600; font-size: 14px; }
+
+.role-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #334155;
+  color: #e2e8f0;
+}
+
+.role-pill.role-admin {
+  background: #f59e0b;
+  color: #0f172a;
+}
+
+.btn-logout {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fecaca;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-logout:hover {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+/* KONTÉNER ÉS KÁRTYÁK */
 .container {
-  max-width: 1180px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 0 20px 48px;
 }
@@ -120,14 +285,51 @@ input:focus, select:focus {
   transition: all 0.15s ease;
 }
 
-.btn:hover { background: #f1f5f9; }
+.btn:hover:not(:disabled) { background: #f1f5f9; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn-primary { background: #2563eb; color: #ffffff; border-color: #2563eb; }
 .btn-primary:hover { background: #1d4ed8; }
 .btn-danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
-.btn-danger:hover { background: #dc2626; color: #ffffff; border-color: #dc2626; }
+.btn-danger:hover:not(:disabled) { background: #dc2626; color: #ffffff; border-color: #dc2626; }
 .btn-sm { padding: 5px 10px; font-size: 13px; margin-left: 4px; }
 
-/* Edzésterv nagy kártyák */
+/* ADMIN STATISZTIKA ÉS TÁBLÁZAT FEJLÉC */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stat-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.stat-value {
+  font-size: 28px;
+  color: #0f172a;
+}
+
+.table-title-bar {
+  padding: 16px 20px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.table-title-bar h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #0f172a;
+}
+
+/* EDZÉSTERV KÁRTYÁK */
 .plans-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
@@ -150,11 +352,7 @@ input:focus, select:focus {
 .assigned-box { margin-bottom: 14px; }
 .assigned-title { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #475569; margin-bottom: 8px; }
 
-.exercise-chips {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
+.exercise-chips { display: flex; flex-direction: column; gap: 6px; }
 
 .exercise-chip {
   display: flex;
@@ -191,7 +389,7 @@ input:focus, select:focus {
 
 .assign-row select { flex: 1; }
 
-/* Naptár nézet */
+/* NAPTÁR */
 .calendar-layout {
   display: grid;
   grid-template-columns: 380px 1fr;
@@ -211,7 +409,6 @@ input:focus, select:focus {
   border-radius: 10px;
   padding: 12px;
   background: #f8fafc;
-  transition: all 0.15s ease;
 }
 
 .schedule-item.schedule-active {
@@ -246,13 +443,7 @@ input:focus, select:focus {
   color: #334155;
 }
 
-.inline-control {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.inline-control input[type="number"] { width: 64px; padding: 5px 8px; }
+.inline-control { display: flex; align-items: center; gap: 8px; }
 .inline-control input[type="date"] { padding: 5px 8px; }
 
 .day-plan-box {
@@ -322,7 +513,7 @@ input:focus, select:focus {
   text-overflow: ellipsis;
 }
 
-/* Táblázat */
+/* TÁBLÁZAT */
 .table-card { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th {
