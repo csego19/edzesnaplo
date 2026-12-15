@@ -29,7 +29,6 @@ public class AuthController {
                 || uj.getJelszo() == null || uj.getJelszo().trim().isEmpty()) {
             return ResponseEntity.badRequest().body(Map.of("uzenet", "A felhasználónév és a jelszó megadása kötelező!"));
         }
-
         String nev = uj.getFelhasznalonev().trim();
         if (felhasznaloRepository.existsByFelhasznalonev(nev)) {
             return ResponseEntity.badRequest().body(Map.of("uzenet", "Ez a felhasználónév már foglalt!"));
@@ -50,7 +49,6 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("uzenet", "Add meg a felhasználónevet és a jelszót!"));
         }
-
         Optional<Felhasznalo> talalat = felhasznaloRepository.findByFelhasznalonev(belepo.getFelhasznalonev().trim());
         if (talalat.isEmpty() || !talalat.get().getJelszo().equals(hashJelszo(belepo.getJelszo()))) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)

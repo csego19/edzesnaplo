@@ -28,6 +28,7 @@ public class GyakorlatController {
         this.felhasznaloRepository = felhasznaloRepository;
     }
 
+    
     @GetMapping
     public List<Gyakorlat> getAll(@RequestParam(required = false) Long felhasznaloId) {
         if (felhasznaloId != null) {
@@ -35,6 +36,7 @@ public class GyakorlatController {
         }
         return gyakorlatRepository.findAll();
     }
+
 
     @PostMapping
     public Gyakorlat create(@RequestBody Gyakorlat gyakorlat, @RequestParam(required = false) Long felhasznaloId) {
@@ -48,6 +50,7 @@ public class GyakorlatController {
         return gyakorlatRepository.save(gyakorlat);
     }
 
+
     @PutMapping("/{id}")
     public ResponseEntity<Gyakorlat> update(@PathVariable Long id, @RequestBody Gyakorlat adatok) {
         return gyakorlatRepository.findById(id)
@@ -60,6 +63,7 @@ public class GyakorlatController {
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
+
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {

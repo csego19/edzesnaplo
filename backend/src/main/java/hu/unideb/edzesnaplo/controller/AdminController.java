@@ -26,10 +26,12 @@ public class AdminController {
         this.gyakorlatRepository = gyakorlatRepository;
     }
 
+
     @GetMapping("/felhasznalok")
     public List<Felhasznalo> getAllFelhasznalok() {
         return felhasznaloRepository.findAll();
     }
+
 
     @PutMapping("/felhasznalok/{id}/szerepkor")
     public ResponseEntity<Felhasznalo> toggleSzerepkor(@PathVariable Long id) {
@@ -41,6 +43,7 @@ public class AdminController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    
     @DeleteMapping("/felhasznalok/{id}")
     public ResponseEntity<Void> deleteFelhasznalo(@PathVariable Long id) {
         if (!felhasznaloRepository.existsById(id)) {

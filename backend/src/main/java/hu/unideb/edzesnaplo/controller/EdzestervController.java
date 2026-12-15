@@ -22,6 +22,7 @@ public class EdzestervController {
     private final GyakorlatRepository gyakorlatRepository;
     private final FelhasznaloRepository felhasznaloRepository;
 
+    
     public EdzestervController(EdzestervRepository edzestervRepository,
                                GyakorlatRepository gyakorlatRepository,
                                FelhasznaloRepository felhasznaloRepository) {
@@ -30,6 +31,7 @@ public class EdzestervController {
         this.felhasznaloRepository = felhasznaloRepository;
     }
 
+
     @GetMapping
     public List<Edzesterv> getAll(@RequestParam(required = false) Long felhasznaloId) {
         if (felhasznaloId != null) {
@@ -37,6 +39,7 @@ public class EdzestervController {
         }
         return edzestervRepository.findAll();
     }
+
 
     @PostMapping
     public Edzesterv create(@RequestBody Edzesterv edzesterv, @RequestParam(required = false) Long felhasznaloId) {
@@ -50,6 +53,7 @@ public class EdzestervController {
         edzesterv.setGyakorlatok(feloldGyakorlatok(edzesterv.getGyakorlatok()));
         return edzestervRepository.save(edzesterv);
     }
+
 
     @PutMapping("/{id}")
     public ResponseEntity<Edzesterv> update(@PathVariable Long id, @RequestBody Edzesterv adatok) {
@@ -67,6 +71,7 @@ public class EdzestervController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         if (!edzestervRepository.existsById(id)) {
@@ -75,6 +80,7 @@ public class EdzestervController {
         edzestervRepository.deleteById(id);
         return ResponseEntity.noContent().build();
     }
+
 
     private List<Gyakorlat> feloldGyakorlatok(List<Gyakorlat> bejovo) {
         if (bejovo == null || bejovo.isEmpty()) {

@@ -36,7 +36,7 @@ public class AdatFeltolto implements CommandLineRunner {
             return;
         }
 
-        // Admin profil (üres adatokkal indul)
+        
         Felhasznalo admin = new Felhasznalo();
         admin.setFelhasznalonev("admin");
         admin.setEmail("admin@edzesnaplo.hu");
@@ -44,7 +44,8 @@ public class AdatFeltolto implements CommandLineRunner {
         admin.setSzerepkor("ADMIN");
         felhasznaloRepository.save(admin);
 
-        // Csaba profil (kizárólag ő kapja meg a kezdő gyakorlatokat és edzésterveket)
+
+
         Felhasznalo csaba = new Felhasznalo();
         csaba.setFelhasznalonev("csaba");
         csaba.setEmail("csaba@edzesnaplo.hu");
