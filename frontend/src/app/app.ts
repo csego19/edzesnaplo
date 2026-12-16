@@ -255,7 +255,7 @@ export class App implements OnInit
 
   private uresGyakorlat(): Gyakorlat 
   {
-    return { nev: '', izomcsoport: 'Kardió', sorozat: 1, ismetles: 30 };
+    return { nev: '', izomcsoport: '', sorozat: 4, ismetles: 10 };
   }
 
 

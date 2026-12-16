@@ -6,7 +6,9 @@
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
-/* BEJELENTKEZÉS / REGISZTRÁCIÓ */
+
+
+
 .auth-wrapper {
   min-height: 100vh;
   display: flex;
@@ -120,7 +122,9 @@
   color: #0f172a;
 }
 
-/* FELSŐ NAVIGÁCIÓS SÁV */
+
+
+
 .topbar {
   background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
   color: #ffffff;
@@ -228,7 +232,9 @@
   color: #ffffff;
 }
 
-/* KONTÉNER ÉS KÁRTYÁK */
+
+
+
 .container {
   max-width: 1240px;
   margin: 0 auto;
@@ -329,7 +335,9 @@ input:focus, select:focus {
   color: #0f172a;
 }
 
-/* EDZÉSTERV KÁRTYÁK */
+
+
+
 .plans-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
@@ -389,7 +397,9 @@ input:focus, select:focus {
 
 .assign-row select { flex: 1; }
 
-/* NAPTÁR */
+
+
+
 .calendar-layout {
   display: grid;
   grid-template-columns: 380px 1fr;
@@ -513,7 +523,8 @@ input:focus, select:focus {
   text-overflow: ellipsis;
 }
 
-/* TÁBLÁZAT */
+
+
 .table-card { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th {

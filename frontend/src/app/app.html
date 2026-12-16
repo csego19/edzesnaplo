@@ -1,4 +1,4 @@
-<!-- BEJELENTKEZÉS ÉS REGISZTRÁCIÓ KÉPERNYŐ -->
+
 <div class="auth-wrapper" *ngIf="!aktualisFelhasznalo">
   <div class="auth-card">
     <div class="auth-header">
@@ -50,7 +50,7 @@
   </div>
 </div>
 
-<!-- FŐ ALKALMAZÁS -->
+
 <div class="page-wrapper" *ngIf="aktualisFelhasznalo">
   <header class="topbar">
     <div class="topbar-inner">
@@ -89,7 +89,8 @@
   </header>
 
   <main class="container">
-    <!-- 1. GYAKORLATOK -->
+
+
     <section *ngIf="aktivFul === 'gyakorlatok'">
       <form class="card" (ngSubmit)="mentGyakorlat()">
         <h3>{{ gyakorlatForm.id ? 'Gyakorlat szerkesztése' : 'Új gyakorlat felvétele (pl. Futás, Fekvenyomás)' }}</h3>
@@ -149,7 +150,8 @@
       </div>
     </section>
 
-    <!-- 2. EDZÉSTERVEK -->
+
+
     <section *ngIf="aktivFul === 'edzestervek'">
       <form class="card" (ngSubmit)="mentEdzesterv()">
         <h3>{{ edzestervForm.id ? 'Edzésterv szerkesztése' : 'Új edzésterv létrehozása (pl. Kardió nap, Felsőtest edzés)' }}</h3>
@@ -235,7 +237,8 @@
       </div>
     </section>
 
-    <!-- 3. NAPTÁR -->
+  
+
     <section *ngIf="aktivFul === 'naptar'" class="calendar-layout">
       <div class="schedule-sidebar">
         <div class="card">
@@ -325,7 +328,8 @@
       </div>
     </section>
 
-    <!-- 4. ADMIN FELÜLET -->
+
+    
     <section *ngIf="aktivFul === 'admin' && aktualisFelhasznalo.szerepkor === 'ADMIN'">
       <div class="stats-grid">
         <div class="card stat-card">
