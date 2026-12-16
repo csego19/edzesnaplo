@@ -12,15 +12,15 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/admin")
 @CrossOrigin(origins = "http://localhost:4200")
-public class AdminController {
+public class AdminController 
+{
 
     private final FelhasznaloRepository felhasznaloRepository;
     private final EdzestervRepository edzestervRepository;
     private final GyakorlatRepository gyakorlatRepository;
 
-    public AdminController(FelhasznaloRepository felhasznaloRepository,
-                           EdzestervRepository edzestervRepository,
-                           GyakorlatRepository gyakorlatRepository) {
+    public AdminController(FelhasznaloRepository felhasznaloRepository, EdzestervRepository edzestervRepository, GyakorlatRepository gyakorlatRepository) 
+    {
         this.felhasznaloRepository = felhasznaloRepository;
         this.edzestervRepository = edzestervRepository;
         this.gyakorlatRepository = gyakorlatRepository;
@@ -28,13 +28,15 @@ public class AdminController {
 
 
     @GetMapping("/felhasznalok")
-    public List<Felhasznalo> getAllFelhasznalok() {
+    public List<Felhasznalo> getAllFelhasznalok() 
+    {
         return felhasznaloRepository.findAll();
     }
 
 
     @PutMapping("/felhasznalok/{id}/szerepkor")
-    public ResponseEntity<Felhasznalo> toggleSzerepkor(@PathVariable Long id) {
+    public ResponseEntity<Felhasznalo> toggleSzerepkor(@PathVariable Long id) 
+    {
         return felhasznaloRepository.findById(id)
                 .map(u -> {
                     u.setSzerepkor("ADMIN".equals(u.getSzerepkor()) ? "USER" : "ADMIN");
@@ -43,9 +45,10 @@ public class AdminController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    
+
     @DeleteMapping("/felhasznalok/{id}")
-    public ResponseEntity<Void> deleteFelhasznalo(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteFelhasznalo(@PathVariable Long id) 
+    {
         if (!felhasznaloRepository.existsById(id)) {
             return ResponseEntity.notFound().build();
         }

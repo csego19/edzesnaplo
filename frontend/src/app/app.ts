@@ -4,7 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Edzesterv, Felhasznalo, Gyakorlat } from './models';
 
-export interface NaptarCella {
+export interface NaptarCella 
+{
   nap: number | null;
   datum: string | null;
 }
@@ -16,7 +17,8 @@ export interface NaptarCella {
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
-export class App implements OnInit {
+export class App implements OnInit 
+{
   private http = inject(HttpClient);
   private cdr = inject(ChangeDetectorRef);
   private apiUrl = 'http://localhost:8080/api';
@@ -30,11 +32,11 @@ export class App implements OnInit {
 
   aktivFul: 'gyakorlatok' | 'edzestervek' | 'naptar' | 'admin' = 'gyakorlatok';
 
-  // Saját profil adatai
+
   edzestervek: Edzesterv[] = [];
   gyakorlatok: Gyakorlat[] = [];
 
-  // Admin áttekintő adatok
+
   felhasznalok: Felhasznalo[] = [];
   osszesEdzestervAdmin: Edzesterv[] = [];
   osszesGyakorlatAdmin: Gyakorlat[] = [];
@@ -53,7 +55,8 @@ export class App implements OnInit {
     'Július', 'Augusztus', 'Szeptember', 'Október', 'November', 'December'
   ];
 
-  ngOnInit(): void {
+  ngOnInit(): void 
+  {
     const mentett = localStorage.getItem('edzesnaplo_user');
     if (mentett) {
       try {
@@ -68,14 +71,16 @@ export class App implements OnInit {
     }
   }
 
-  // --- HITELESÍTÉS ---
-  valtsAuthMod(mod: 'login' | 'register'): void {
+
+  valtsAuthMod(mod: 'login' | 'register'): void 
+  {
     this.authMod = mod;
     this.authHiba = '';
     this.authSiker = '';
   }
 
-  bejelentkezes(): void {
+  bejelentkezes(): void 
+  {
     this.authHiba = '';
     this.authSiker = '';
 
@@ -151,8 +156,9 @@ export class App implements OnInit {
     }
   }
 
-  // --- ADMIN ADATOK ---
-  betoltAdminAdatok(): void {
+
+  betoltAdminAdatok(): void 
+  {
     this.http.get<Felhasznalo[]>(`${this.apiUrl}/admin/felhasznalok`).subscribe(adat => {
       this.felhasznalok = adat;
       this.cdr.detectChanges();
@@ -167,22 +173,25 @@ export class App implements OnInit {
     });
   }
 
-  szerepkorValtas(user: Felhasznalo): void {
+  szerepkorValtas(user: Felhasznalo): void 
+  {
     if (!user.id) return;
     this.http.put<Felhasznalo>(`${this.apiUrl}/admin/felhasznalok/${user.id}/szerepkor`, {}).subscribe(() => {
       this.betoltAdminAdatok();
     });
   }
 
-  torolFelhasznalo(id?: number): void {
+  torolFelhasznalo(id?: number): void 
+  {
     if (!id || id === this.aktualisFelhasznalo?.id) return;
     this.http.delete(`${this.apiUrl}/admin/felhasznalok/${id}`).subscribe(() => {
       this.betoltAdminAdatok();
     });
   }
 
-  // --- SAJÁT PROFIL ADATAINAK BETÖLTÉSE ---
-  betoltMindent(): void {
+
+  betoltMindent(): void 
+  {
     const userId = this.aktualisFelhasznalo?.id;
     if (!userId) {
       this.gyakorlatok = [];
@@ -205,8 +214,9 @@ export class App implements OnInit {
     });
   }
 
-  // --- GYAKORLATOK CRUD ---
-  mentGyakorlat(): void {
+
+  mentGyakorlat(): void 
+  {
     const userId = this.aktualisFelhasznalo?.id;
     if (!userId) return;
 
@@ -225,27 +235,32 @@ export class App implements OnInit {
     }
   }
 
-  szerkesztGyakorlat(gy: Gyakorlat): void {
+  szerkesztGyakorlat(gy: Gyakorlat): void 
+  {
     this.gyakorlatForm = { ...gy };
   }
 
-  torolGyakorlat(id?: number): void {
+  torolGyakorlat(id?: number): void 
+  {
     if (!id) return;
     this.http.delete(`${this.apiUrl}/gyakorlatok/${id}`).subscribe(() => {
       this.betoltMindent();
     });
   }
 
-  megseGyakorlat(): void {
+  megseGyakorlat(): void 
+  {
     this.gyakorlatForm = this.uresGyakorlat();
   }
 
-  private uresGyakorlat(): Gyakorlat {
+  private uresGyakorlat(): Gyakorlat 
+  {
     return { nev: '', izomcsoport: 'Kardió', sorozat: 1, ismetles: 30 };
   }
 
-  // --- EDZÉSTERVEK CRUD ---
-  mentEdzesterv(): void {
+
+  mentEdzesterv(): void 
+  {
     const userId = this.aktualisFelhasznalo?.id;
     if (!userId) return;
 
@@ -264,14 +279,16 @@ export class App implements OnInit {
     }
   }
 
-  szerkesztEdzesterv(terv: Edzesterv): void {
+  szerkesztEdzesterv(terv: Edzesterv): void 
+  {
     this.edzestervForm = {
       ...terv,
       gyakorlatok: [...(terv.gyakorlatok || [])]
     };
   }
 
-  torolEdzesterv(id?: number): void {
+  torolEdzesterv(id?: number): void 
+  {
     if (!id) return;
     this.http.delete(`${this.apiUrl}/edzestervek/${id}`).subscribe(() => {
       this.betoltMindent();
@@ -281,11 +298,13 @@ export class App implements OnInit {
     });
   }
 
-  megseEdzesterv(): void {
+  megseEdzesterv(): void 
+  {
     this.edzestervForm = this.uresEdzesterv();
   }
 
-  gyakorlatHozzarendeleseTervhez(terv: Edzesterv): void {
+  gyakorlatHozzarendeleseTervhez(terv: Edzesterv): void 
+  {
     if (!terv.id) return;
     const gyId = Number(this.kivalasztottGyakorlatIdTervhez[terv.id]);
     if (!gyId) return;
@@ -307,7 +326,8 @@ export class App implements OnInit {
     });
   }
 
-  gyakorlatEltavolitasaTervbol(terv: Edzesterv, gyId?: number): void {
+  gyakorlatEltavolitasaTervbol(terv: Edzesterv, gyId?: number): void 
+  {
     if (!terv.id || !gyId) return;
     const frissitett: Edzesterv = {
       ...terv,
@@ -318,12 +338,14 @@ export class App implements OnInit {
     });
   }
 
-  elerhetoGyakorlatokTervhez(terv: Edzesterv): Gyakorlat[] {
+  elerhetoGyakorlatokTervhez(terv: Edzesterv): Gyakorlat[] 
+  {
     const benneId = new Set((terv.gyakorlatok || []).map(g => g.id));
     return this.gyakorlatok.filter(g => !benneId.has(g.id));
   }
 
-  private uresEdzesterv(): Edzesterv {
+  private uresEdzesterv(): Edzesterv 
+  {
     return {
       nev: '',
       nehezseg: 'Kezdő',
@@ -335,14 +357,16 @@ export class App implements OnInit {
     };
   }
 
-  // --- NAPTÁR ---
-  napKivalasztasa(datum: string | null): void {
+
+  napKivalasztasa(datum: string | null): void 
+  {
     if (datum) {
       this.kivalasztottDatum = datum;
     }
   }
 
-  naptarBeallitasMentese(terv: Edzesterv): void {
+  naptarBeallitasMentese(terv: Edzesterv): void 
+  {
     if (!terv.id) return;
     if (!terv.kezdoDatum) {
       terv.kezdoDatum = this.maDatum();
@@ -355,11 +379,13 @@ export class App implements OnInit {
     });
   }
 
-  get aktualisHonapCim(): string {
+  get aktualisHonapCim(): string 
+  {
     return `${this.aktualisEv}. ${this.honapNevek[this.aktualisHonap]}`;
   }
 
-  honapValtas(irany: number): void {
+  honapValtas(irany: number): void 
+  {
     this.aktualisHonap += irany;
     if (this.aktualisHonap < 0) {
       this.aktualisHonap = 11;
@@ -370,7 +396,8 @@ export class App implements OnInit {
     }
   }
 
-  getNaptarCellak(): NaptarCella[] {
+  getNaptarCellak(): NaptarCella[] 
+  {
     const elsoNapIndex = (new Date(this.aktualisEv, this.aktualisHonap, 1).getDay() + 6) % 7;
     const napokSzama = new Date(this.aktualisEv, this.aktualisHonap + 1, 0).getDate();
     const cellak: NaptarCella[] = [];
@@ -387,7 +414,8 @@ export class App implements OnInit {
     return cellak;
   }
 
-  edzesekAdottNapon(datumStr: string | null): Edzesterv[] {
+  edzesekAdottNapon(datumStr: string | null): Edzesterv[] 
+  {
     if (!datumStr) return [];
     const cel = this.parseLocalDate(datumStr);
 
@@ -415,18 +443,21 @@ export class App implements OnInit {
     });
   }
 
-  private parseLocalDate(datumStr: string): Date {
+  private parseLocalDate(datumStr: string): Date 
+  {
     const [y, m, d] = datumStr.split('-').map(Number);
     return new Date(y, m - 1, d);
   }
 
-  private formatDatum(ev: number, honap: number, nap: number): string {
+  private formatDatum(ev: number, honap: number, nap: number): string 
+  {
     const m = String(honap + 1).padStart(2, '0');
     const d = String(nap).padStart(2, '0');
     return `${ev}-${m}-${d}`;
   }
 
-  maDatum(): string {
+  maDatum(): string 
+  {
     const ma = new Date();
     return this.formatDatum(ma.getFullYear(), ma.getMonth(), ma.getDate());
   }

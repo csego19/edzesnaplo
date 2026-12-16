@@ -15,16 +15,19 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api/auth")
 @CrossOrigin(origins = "http://localhost:4200")
-public class AuthController {
+public class AuthController 
+{
 
     private final FelhasznaloRepository felhasznaloRepository;
 
-    public AuthController(FelhasznaloRepository felhasznaloRepository) {
+    public AuthController(FelhasznaloRepository felhasznaloRepository) 
+    {
         this.felhasznaloRepository = felhasznaloRepository;
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody Felhasznalo uj) {
+    public ResponseEntity<?> register(@RequestBody Felhasznalo uj) 
+    {
         if (uj.getFelhasznalonev() == null || uj.getFelhasznalonev().trim().isEmpty()
                 || uj.getJelszo() == null || uj.getJelszo().trim().isEmpty()) {
             return ResponseEntity.badRequest().body(Map.of("uzenet", "A felhasználónév és a jelszó megadása kötelező!"));
@@ -44,7 +47,8 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody Felhasznalo belepo) {
+    public ResponseEntity<?> login(@RequestBody Felhasznalo belepo) 
+    {
         if (belepo.getFelhasznalonev() == null || belepo.getJelszo() == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("uzenet", "Add meg a felhasználónevet és a jelszót!"));
@@ -58,7 +62,8 @@ public class AuthController {
         return ResponseEntity.ok(talalat.get());
     }
 
-    private String hashJelszo(String nyers) {
+    private String hashJelszo(String nyers) 
+    {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             byte[] digest = md.digest(nyers.getBytes(StandardCharsets.UTF_8));

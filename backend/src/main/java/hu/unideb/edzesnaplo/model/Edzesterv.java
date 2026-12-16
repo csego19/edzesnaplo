@@ -6,7 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-public class Edzesterv {
+public class Edzesterv 
+{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -19,7 +20,7 @@ public class Edzesterv {
     private LocalDate kezdoDatum;
     private Integer hetiAlkalom = 3;
 
-    
+
     @ManyToOne
     @JoinColumn(name = "felhasznalo_id")
     private Felhasznalo felhasznalo;

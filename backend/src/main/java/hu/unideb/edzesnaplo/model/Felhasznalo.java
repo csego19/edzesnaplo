@@ -4,7 +4,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
 @Entity
-public class Felhasznalo {
+public class Felhasznalo 
+{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -37,7 +38,7 @@ public class Felhasznalo {
     public String getJelszo() { return jelszo; }
     public void setJelszo(String jelszo) { this.jelszo = jelszo; }
 
-    
+
     public String getSzerepkor() { return szerepkor; }
     public void setSzerepkor(String szerepkor) { this.szerepkor = szerepkor; }
 }

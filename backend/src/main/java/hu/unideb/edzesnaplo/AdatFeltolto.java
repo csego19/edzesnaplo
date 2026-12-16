@@ -16,34 +16,35 @@ import java.util.HexFormat;
 import java.util.List;
 
 @Component
-public class AdatFeltolto implements CommandLineRunner {
+public class AdatFeltolto implements CommandLineRunner 
+{
 
     private final FelhasznaloRepository felhasznaloRepository;
     private final GyakorlatRepository gyakorlatRepository;
     private final EdzestervRepository edzestervRepository;
 
-    public AdatFeltolto(FelhasznaloRepository felhasznaloRepository,
-                        GyakorlatRepository gyakorlatRepository,
-                        EdzestervRepository edzestervRepository) {
+    public AdatFeltolto(FelhasznaloRepository felhasznaloRepository, GyakorlatRepository gyakorlatRepository, EdzestervRepository edzestervRepository) 
+    {
         this.felhasznaloRepository = felhasznaloRepository;
         this.gyakorlatRepository = gyakorlatRepository;
         this.edzestervRepository = edzestervRepository;
     }
 
     @Override
-    public void run(String... args) {
-        if (felhasznaloRepository.count() > 0) {
+    public void run(String... args) 
+    {
+        if (felhasznaloRepository.count() > 0) 
+            {
             return;
         }
 
-        
+
         Felhasznalo admin = new Felhasznalo();
         admin.setFelhasznalonev("admin");
         admin.setEmail("admin@edzesnaplo.hu");
         admin.setJelszo(hashJelszo("admin123"));
         admin.setSzerepkor("ADMIN");
         felhasznaloRepository.save(admin);
-
 
 
         Felhasznalo csaba = new Felhasznalo();
@@ -83,7 +84,8 @@ public class AdatFeltolto implements CommandLineRunner {
         edzestervRepository.saveAll(List.of(kardio, felsotest));
     }
 
-    private Gyakorlat ujGyakorlat(String nev, String izom, int sorozat, int ismetles, Felhasznalo tulajdonos) {
+    private Gyakorlat ujGyakorlat(String nev, String izom, int sorozat, int ismetles, Felhasznalo tulajdonos) 
+    {
         Gyakorlat g = new Gyakorlat();
         g.setNev(nev);
         g.setIzomcsoport(izom);
@@ -93,7 +95,8 @@ public class AdatFeltolto implements CommandLineRunner {
         return g;
     }
 
-    private String hashJelszo(String nyers) {
+    private String hashJelszo(String nyers) 
+    {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             byte[] digest = md.digest(nyers.getBytes(StandardCharsets.UTF_8));

@@ -1,4 +1,5 @@
-export interface Felhasznalo {
+export interface Felhasznalo 
+{
   id?: number;
   felhasznalonev: string;
   email: string;
@@ -6,7 +7,8 @@ export interface Felhasznalo {
   szerepkor: 'USER' | 'ADMIN';
 }
 
-export interface Gyakorlat {
+export interface Gyakorlat 
+{
   id?: number;
   nev: string;
   izomcsoport: string;
@@ -15,7 +17,8 @@ export interface Gyakorlat {
   felhasznalo?: Felhasznalo;
 }
 
-export interface Edzesterv {
+export interface Edzesterv 
+{
   id?: number;
   nev: string;
   nehezseg: string;

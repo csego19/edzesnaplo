@@ -3,7 +3,8 @@ package hu.unideb.edzesnaplo.model;
 import jakarta.persistence.*;
 
 @Entity
-public class Gyakorlat {
+public class Gyakorlat 
+{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -19,7 +20,7 @@ public class Gyakorlat {
     @JoinColumn(name = "felhasznalo_id")
     private Felhasznalo felhasznalo;
 
-    
+
     public Gyakorlat() {}
 
     public Long getId() { return id; }

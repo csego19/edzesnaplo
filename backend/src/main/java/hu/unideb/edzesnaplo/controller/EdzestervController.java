@@ -16,16 +16,16 @@ import java.util.Objects;
 @RestController
 @RequestMapping("/api/edzestervek")
 @CrossOrigin(origins = "http://localhost:4200")
-public class EdzestervController {
+public class EdzestervController 
+{
 
     private final EdzestervRepository edzestervRepository;
     private final GyakorlatRepository gyakorlatRepository;
     private final FelhasznaloRepository felhasznaloRepository;
 
-    
-    public EdzestervController(EdzestervRepository edzestervRepository,
-                               GyakorlatRepository gyakorlatRepository,
-                               FelhasznaloRepository felhasznaloRepository) {
+
+    public EdzestervController(EdzestervRepository edzestervRepository, GyakorlatRepository gyakorlatRepository, FelhasznaloRepository felhasznaloRepository) 
+    {
         this.edzestervRepository = edzestervRepository;
         this.gyakorlatRepository = gyakorlatRepository;
         this.felhasznaloRepository = felhasznaloRepository;
@@ -33,7 +33,8 @@ public class EdzestervController {
 
 
     @GetMapping
-    public List<Edzesterv> getAll(@RequestParam(required = false) Long felhasznaloId) {
+    public List<Edzesterv> getAll(@RequestParam(required = false) Long felhasznaloId) 
+    {
         if (felhasznaloId != null) {
             return edzestervRepository.findByFelhasznaloId(felhasznaloId);
         }
@@ -42,7 +43,8 @@ public class EdzestervController {
 
 
     @PostMapping
-    public Edzesterv create(@RequestBody Edzesterv edzesterv, @RequestParam(required = false) Long felhasznaloId) {
+    public Edzesterv create(@RequestBody Edzesterv edzesterv, @RequestParam(required = false) Long felhasznaloId) 
+    {
         edzesterv.setId(null);
         Long tulajId = felhasznaloId != null ? felhasznaloId
                 : (edzesterv.getFelhasznalo() != null ? edzesterv.getFelhasznalo().getId() : null);
@@ -56,7 +58,8 @@ public class EdzestervController {
 
 
     @PutMapping("/{id}")
-    public ResponseEntity<Edzesterv> update(@PathVariable Long id, @RequestBody Edzesterv adatok) {
+    public ResponseEntity<Edzesterv> update(@PathVariable Long id, @RequestBody Edzesterv adatok) 
+    {
         return edzestervRepository.findById(id)
                 .map(letezo -> {
                     letezo.setNev(adatok.getNev());
@@ -73,7 +76,8 @@ public class EdzestervController {
 
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable Long id)
+    {
         if (!edzestervRepository.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
@@ -82,7 +86,8 @@ public class EdzestervController {
     }
 
 
-    private List<Gyakorlat> feloldGyakorlatok(List<Gyakorlat> bejovo) {
+    private List<Gyakorlat> feloldGyakorlatok(List<Gyakorlat> bejovo) 
+    {
         if (bejovo == null || bejovo.isEmpty()) {
             return new ArrayList<>();
         }

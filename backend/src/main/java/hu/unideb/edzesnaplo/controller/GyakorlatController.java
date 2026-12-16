@@ -20,17 +20,17 @@ public class GyakorlatController {
     private final EdzestervRepository edzestervRepository;
     private final FelhasznaloRepository felhasznaloRepository;
 
-    public GyakorlatController(GyakorlatRepository gyakorlatRepository,
-                               EdzestervRepository edzestervRepository,
-                               FelhasznaloRepository felhasznaloRepository) {
+    public GyakorlatController(GyakorlatRepository gyakorlatRepository, EdzestervRepository edzestervRepository, FelhasznaloRepository felhasznaloRepository) 
+    {
         this.gyakorlatRepository = gyakorlatRepository;
         this.edzestervRepository = edzestervRepository;
         this.felhasznaloRepository = felhasznaloRepository;
     }
 
-    
+
     @GetMapping
-    public List<Gyakorlat> getAll(@RequestParam(required = false) Long felhasznaloId) {
+    public List<Gyakorlat> getAll(@RequestParam(required = false) Long felhasznaloId) 
+    {
         if (felhasznaloId != null) {
             return gyakorlatRepository.findByFelhasznaloId(felhasznaloId);
         }
@@ -39,7 +39,8 @@ public class GyakorlatController {
 
 
     @PostMapping
-    public Gyakorlat create(@RequestBody Gyakorlat gyakorlat, @RequestParam(required = false) Long felhasznaloId) {
+    public Gyakorlat create(@RequestBody Gyakorlat gyakorlat, @RequestParam(required = false) Long felhasznaloId) 
+    {
         gyakorlat.setId(null);
         Long tulajId = felhasznaloId != null ? felhasznaloId
                 : (gyakorlat.getFelhasznalo() != null ? gyakorlat.getFelhasznalo().getId() : null);
@@ -52,7 +53,8 @@ public class GyakorlatController {
 
 
     @PutMapping("/{id}")
-    public ResponseEntity<Gyakorlat> update(@PathVariable Long id, @RequestBody Gyakorlat adatok) {
+    public ResponseEntity<Gyakorlat> update(@PathVariable Long id, @RequestBody Gyakorlat adatok) 
+    {
         return gyakorlatRepository.findById(id)
                 .map(letezo -> {
                     letezo.setNev(adatok.getNev());
@@ -66,7 +68,8 @@ public class GyakorlatController {
 
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable Long id) 
+    {
         if (!gyakorlatRepository.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
